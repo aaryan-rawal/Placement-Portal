@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-user-circle me-2"></i>My Profile</h2>
+    <a href="{{ url_for('student.editprofile') }}" class="btn btn-primary"><i class="fas fa-edit me-2"></i>Edit Profile</a>
+</div>
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 text-center mb-4">
+                {% if s.profilePic %}
+                <img src="{{ url_for('static', filename=s.profilePic) }}" alt="Profile Picture"
+                     class="img-fluid rounded-circle profile-avatar mb-3"
+                     style="width:150px;height:150px;object-fit:cover;">
+                {% else %}
+                <img src="{{ url_for('static', filename='images/defaultprofile.png') }}" alt="Default Profile"
+                     class="img-fluid rounded-circle profile-avatar mb-3"
+                     style="width:150px;height:150px;object-fit:cover;">
+                {% endif %}
+                <h4>{{ s.name }}</h4>
+                <p class="text-muted">{{ s.email }}</p>
+                {% if s.resumePath %}
+                <a href="{{ url_for('static', filename=s.resumePath) }}" target="_blank"
+                   class="btn btn-outline-primary btn-sm mt-2">
+                    <i class="fas fa-file-pdf me-2"></i>Download Resume
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="col-md-9">
+                <h5 class="border-bottom pb-2 mb-3"><i class="fas fa-graduation-cap me-2"></i>Education Details</h5>
+                {% if edu %}
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-light">
+                            <tr><th>Level</th><th>Institution</th><th>Board/University</th><th>Specialization</th><th>% / CGPA</th><th>Years</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for e in edu %}
+                            <tr>
+                                <td><span class="badge bg-primary">{{ e.education_level }}</span></td>
+                                <td>{{ e.institution_name }}</td>
+                                <td>{{ e.board_or_university or '—' }}</td>
+                                <td>{{ e.specialization or '—' }}</td>
+                                <td>{{ e.percentage_or_cgpa or '—' }}</td>
+                                <td>{{ e.start_year or '—' }} – {{ e.end_year or '—' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-4">No education entries added yet.</p>
+                {% endif %}
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <p><strong>College:</strong> {{ s.collegeName or 'Not set' }}</p>
+                        <p><strong>Degree:</strong> {{ s.degree or 'Not set' }}</p>
+                        <p><strong>Branch:</strong> {{ s.branch or 'Not set' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>CGPA:</strong> {{ s.cgpa or 'Not set' }}</p>
+                        <p><strong>Graduation Year:</strong> {{ s.graduationYear or 'Not set' }}</p>
+                    </div>
+                </div>
+
+                <h5 class="border-bottom pb-2 mb-3"><i class="fas fa-tools me-2"></i>Skills & Professional Links</h5>
+                <div class="row mb-4">
+                    <div class="col-md-12 mb-2"><p><strong>Skills:</strong> {{ s.skills or 'Not set' }}</p></div>
+                    <div class="col-md-4">
+                        <p><strong>LinkedIn:</strong> {% if s.linkedin %}<a href="{{ s.linkedin }}" target="_blank">View</a>{% else %}Not set{% endif %}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>GitHub:</strong> {% if s.github %}<a href="{{ s.github }}" target="_blank">View</a>{% else %}Not set{% endif %}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Portfolio:</strong> {% if s.portfolio %}<a href="{{ s.portfolio }}" target="_blank">View</a>{% else %}Not set{% endif %}</p>
+                    </div>
+                </div>
+
+                <h5 class="border-bottom pb-2 mb-3"><i class="fas fa-briefcase me-2"></i>Experience & Achievements</h5>
+                <div class="row mb-4">
+                    <div class="col-md-6 mb-2"><p><strong>Projects:</strong></p><p class="text-muted">{{ s.projects or 'Not set' }}</p></div>
+                    <div class="col-md-6 mb-2"><p><strong>Certifications:</strong></p><p class="text-muted">{{ s.certifications or 'Not set' }}</p></div>
+                    <div class="col-md-6 mb-2"><p><strong>Internships:</strong></p><p class="text-muted">{{ s.internships or 'Not set' }}</p></div>
+                    <div class="col-md-6 mb-2"><p><strong>Achievements:</strong></p><p class="text-muted">{{ s.achievements or 'Not set' }}</p></div>
+                </div>
+
+                <h5 class="border-bottom pb-2 mb-3"><i class="fas fa-address-book me-2"></i>Contact & Address</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Phone:</strong> {{ s.phoneNumber or 'Not set' }}</p>
+                        <p><strong>Email:</strong> {{ s.emailAddress or 'Not set' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Permanent Address:</strong> {{ s.permanentAddress or 'Not set' }}</p>
+                        <p><strong>Current Address:</strong> {{ s.currentAddress or 'Not set' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

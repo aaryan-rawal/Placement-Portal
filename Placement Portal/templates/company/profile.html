@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-building me-2"></i>Company Profile</h2>
+<div class="card">
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-12 text-center">
+                {% if c.companyLogo %}
+                <img src="{{ url_for('static', filename=c.companyLogo) }}" alt="Company Logo"
+                     class="img-fluid rounded mb-3" style="max-height:100px;object-fit:contain;">
+                {% else %}
+                <img src="{{ url_for('static', filename='logos/defaultlogo.png') }}" alt="Default Logo"
+                     class="img-fluid rounded mb-3" style="max-height:100px;object-fit:contain;">
+                <p class="text-danger small"><i class="fas fa-exclamation-triangle me-1"></i>Logo is mandatory — upload one before admin can approve your company.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+
+            <h5 class="border-bottom pb-2 mb-3"><i class="fas fa-info-circle me-2"></i>Basic Details</h5>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Company Name</label>
+                    <input type="text" class="form-control" value="{{ c.company_name }}" disabled>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Website <span class="text-danger">*</span></label>
+                    <input type="url" name="website" class="form-control" value="{{ c.website or '' }}" required>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Industry <span class="text-danger">*</span></label>
+                    <input type="text" name="industry" class="form-control" value="{{ c.industry or '' }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Company Size</label>
+                    <input type="text" name="companySize" class="form-control" value="{{ c.companySize or '' }}" placeholder="e.g. 50-200 employees">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Founded Year <span class="text-danger">*</span></label>
+                    <input type="number" name="foundedYear" class="form-control" value="{{ c.foundedYear or '' }}" required>
+                </div>
+            </div>
+
+            <h5 class="border-bottom pb-2 mb-3 mt-3"><i class="fas fa-map-marker-alt me-2"></i>Address</h5>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Head Office Address <span class="text-danger">*</span></label>
+                    <textarea name="address" id="headOfficeAddress" class="form-control" rows="2" required>{{ c.address or '' }}</textarea>
+                    <small class="text-muted">Also used as Headquarters location</small>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Branch / Job Location Address <span class="text-danger">*</span></label>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="checkbox" id="sameAsHead">
+                        <label class="form-check-label" for="sameAsHead">Branch is same as Head Office</label>
+                    </div>
+                    <textarea name="branchAddress" id="branchAddress" class="form-control" rows="2" required>{{ c.branchAddress or '' }}</textarea>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Headquarters (City/Region) <span class="text-danger">*</span></label>
+                    <input type="text" name="headquarters" class="form-control" value="{{ c.headquarters or '' }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Telephone <span class="text-danger">*</span></label>
+                    <input type="tel" name="telephone" class="form-control" value="{{ c.telephone or '' }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Official Email <span class="text-danger">*</span></label>
+                    <input type="email" name="email" class="form-control" value="{{ c.email or '' }}" required>
+                </div>
+            </div>
+
+            <h5 class="border-bottom pb-2 mb-3 mt-3"><i class="fas fa-user-tie me-2"></i>HR & Branding</h5>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">HR Contact Details</label>
+                    <input type="text" name="hr_contact" class="form-control" value="{{ c.hr_contact or '' }}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Upload Company Logo <small class="text-muted">(JPG, PNG)</small> <span class="text-danger">*</span></label>
+                    <input type="file" name="companyLogo" class="form-control" accept=".jpg,.jpeg,.png"
+                           {% if not c.companyLogo %}required{% endif %}>
+                    {% if c.companyLogo %}
+                    <small class="text-muted mt-1 d-block">
+                        <img src="{{ url_for('static', filename=c.companyLogo) }}" alt="logo" style="height:30px;"> Current logo uploaded
+                    </small>
+                    {% endif %}
+                </div>
+            </div>
+
+            <h5 class="border-bottom pb-2 mb-3 mt-3"><i class="fas fa-align-left me-2"></i>Description</h5>
+            <div class="mb-3">
+                <label class="form-label">Company Description</label>
+                <textarea name="description" class="form-control" rows="4">{{ c.description or '' }}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Update Profile</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/form_validation.js') }}"></script>
+<script>
+    document.getElementById('sameAsHead').addEventListener('change', function () {
+        const branch = document.getElementById('branchAddress');
+        const head   = document.getElementById('headOfficeAddress');
+        if (this.checked) {
+            branch.value    = head.value;
+            branch.readOnly = true;
+        } else {
+            branch.readOnly = false;
+        }
+    });
+    document.getElementById('headOfficeAddress').addEventListener('input', function () {
+        if (document.getElementById('sameAsHead').checked) {
+            document.getElementById('branchAddress').value = this.value;
+        }
+    });
+</script>
+{% endblock %}

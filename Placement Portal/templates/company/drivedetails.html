@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">Drive Details: {{ dr.job_title }}</h2>
+<div class="card">
+    <div class="card-body">
+        <p><strong>Location:</strong> {{ dr.location }}</p>
+        <p><strong>Salary:</strong> {{ dr.salary }}</p>
+        <p><strong>Deadline:</strong> {{ dr.application_deadline }}</p>
+        <p><strong>CGPA Requirement:</strong> {{ dr.cgpa_requirement }}</p>
+        <p><strong>Eligible Branches:</strong> {{ dr.eligible_branches }}</p>
+        <p><strong>Status:</strong> {{ dr.status }}</p>
+        <hr>
+        <h5>Job Description</h5>
+        <p style="white-space: pre-wrap;">{{ dr.job_description }}</p>
+        <div class="mt-4">
+            <a href="{{ url_for('company.editdrive', did=dr.drive_id) }}" class="btn btn-warning">Edit Drive</a>
+            <a href="{{ url_for('company.applicants', did=dr.drive_id) }}" class="btn btn-primary">View Applicants</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Company Analytics</h2>
+<p>Analytics charts will be displayed here using Chart.js.</p>
+<canvas id="companyChart" width="400" height="200"></canvas>
+{% endblock %}
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        initDashboardCharts('companyChart', ['Drive 1', 'Drive 2'], [20, 15], 'Applicants per Drive');
+    });
+</script>
+{% endblock %}

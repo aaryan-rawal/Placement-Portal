@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">Search Companies</h2>
+<input type="text" id="companySearch" class="form-control mb-3" placeholder="Search companies..." onkeyup="filterTable('companySearch', 'companiesTable')">
+<div class="row" id="companiesTable">
+    {% for c in cos %}
+    <div class="col-md-6 col-lg-4">
+        {% with company=c %}{% include 'cardcomponent/company.html' %}{% endwith %}
+    </div>
+    {% else %}
+    <div class="col-12">
+        <p class="text-center">No companies available at the moment.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function filterTable(inputId, containerId) {
+    var input, filter, container, cards, title, i, txtValue;
+    input = document.getElementById(inputId);
+    filter = input.value.toUpperCase();
+    container = document.getElementById(containerId);
+    cards = container.getElementsByClassName("col-md-6");
+
+    for (i = 0; i < cards.length; i++) {
+        title = cards[i].querySelector(".card-title");
+        if (title) {
+            txtValue = title.textContent || title.innerText;
+            if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                cards[i].style.display = "";
+            } else {
+                cards[i].style.display = "none";
+            }
+        }
+    }
+}
+</script>
+{% endblock %}

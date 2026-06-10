@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">Company Dashboard</h2>
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="stat-card">
+            <h3>{{ drs|length }}</h3>
+            <p>Total Drives Created</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="stat-card">
+            <h3>{{ c.approval_status|title }}</h3>
+            <p>Account Status</p>
+        </div>
+    </div>
+</div>
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Quick Actions</h5>
+                <div class="list-group">
+                    <a href="{{ url_for('company.createdrive') }}" class="list-group-item list-group-item-action">Create New Drive</a>
+                    <a href="{{ url_for('company.drives') }}" class="list-group-item list-group-item-action">View My Drives</a>
+                    <a href="{{ url_for('company.profile') }}" class="list-group-item list-group-item-action">Update Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

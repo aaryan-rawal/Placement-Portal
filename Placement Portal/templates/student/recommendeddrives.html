@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">Recommended Drives</h2>
+<div class="row">
+    {% for d in drs %}
+    <div class="col-md-6 col-lg-4">
+        {% with drive=d %}{% include 'cardcomponent/drive.html' %}{% endwith %}
+    </div>
+    {% else %}
+    <div class="col-12">
+        <p class="text-center">No recommended drives available at the moment based on your profile.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

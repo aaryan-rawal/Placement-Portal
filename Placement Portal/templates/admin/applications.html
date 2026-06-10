@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">All Applications</h2>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Company</th>
+                <th>Job Title</th>
+                <th>Date Applied</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in aps %}
+            <tr>
+                <td>{{ a.student_name }}</td>
+                <td>{{ a.company_name }}</td>
+                <td>{{ a.job_title }}</td>
+                <td>{{ a.application_date }}</td>
+                <td><span class="badge bg-info">{{ a.status }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

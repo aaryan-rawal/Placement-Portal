@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">Manage Companies</h2>
+<input type="text" id="companySearch" class="form-control mb-3"
+       placeholder="Search by name, email, industry..." onkeyup="filterTable('companySearch', 'companiesTable')">
+<div class="table-responsive">
+    <table class="table table-striped align-middle" id="companiesTable">
+        <thead class="table-dark">
+            <tr>
+                <th>Company Name</th>
+                <th>HR Name</th>
+                <th>Email</th>
+                <th>Approval</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in cos %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('admin.company_detail', cid=c.company_id) }}" class="fw-bold text-decoration-none">
+                        {{ c.company_name }} <i class="fas fa-external-link-alt ms-1 small text-muted"></i>
+                    </a>
+                </td>
+                <td>{{ c.hr_name }}</td>
+                <td>{{ c.email }}</td>
+                <td>
+                    {% if c.approval_status == 'approved' %}
+                    <span class="badge bg-success">Approved</span>
+                    {% elif c.approval_status == 'rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if c.is_blacklisted %}
+                    <span class="badge bg-danger">Blacklisted</span>
+                    {% elif c.is_active %}
+                    <span class="badge bg-success">Active</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Deactivated</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if c.approval_status == 'approved' %}
+                        {% if c.is_blacklisted %}
+                        <form method="POST" action="{{ url_for('admin.unblacklist_company', cid=c.company_id) }}" class="d-inline"
+                              onsubmit="return confirm('Remove from blacklist?')">
+                            <button type="submit" class="btn btn-sm btn-success">
+                                <i class="fas fa-undo me-1"></i>Unblacklist
+                            </button>
+                        </form>
+                        {% else %}
+                        <form method="POST" action="{{ url_for('admin.blacklist_company', cid=c.company_id) }}" class="d-inline"
+                              onsubmit="return confirm('Blacklist this company?')">
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-ban me-1"></i>Blacklist
+                            </button>
+                        </form>
+                        {% endif %}
+                    {% else %}
+                    <a href="{{ url_for('admin.company_detail', cid=c.company_id) }}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-eye me-1"></i>Review
+                    </a>
+                    {% endif %}
+                    <form method="POST" action="{{ url_for('admin.delete_company', cid=c.company_id) }}" class="d-inline"
+                          onsubmit="return confirm('Permanently delete {{ c.company_name }}?')">
+                        <button type="submit" class="btn btn-sm btn-outline-danger ms-1">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/search.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-history me-2"></i>Placement History</h2>
+
+<div class="row mb-4">
+    <div class="col-6 col-md-3 mb-3">
+        <div class="stat-card">
+            <h3>{{ total }}</h3>
+            <p>Total Applied</p>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+        <div class="stat-card">
+            <h3 class="text-warning">{{ shortlisted }}</h3>
+            <p>Shortlisted</p>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+        <div class="stat-card">
+            <h3 class="text-success">{{ selected }}</h3>
+            <p>Selected</p>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+        <div class="stat-card">
+            <h3 class="text-danger">{{ rejected }}</h3>
+            <p>Rejected</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="border-bottom pb-2 mb-3"><i class="fas fa-list me-2"></i>All Applications</h5>
+        {% if history %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Company</th>
+                        <th>Industry</th>
+                        <th>Job Title</th>
+                        <th>Location</th>
+                        <th>Salary</th>
+                        <th>Status</th>
+                        <th>Applied On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in history %}
+                    <tr>
+                        <td><strong>{{ h.company_name }}</strong></td>
+                        <td>{{ h.industry or '—' }}</td>
+                        <td>{{ h.job_title }}</td>
+                        <td>{{ h.location or '—' }}</td>
+                        <td>
+                            {% if h.salaryAmount %}
+                                {{ h.salaryAmount }}
+                                {% if h.salaryNegotiable %}
+                                <span class="badge bg-info text-dark ms-1">Negotiable</span>
+                                {% endif %}
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if h.status == 'selected' %}
+                            <span class="badge bg-success">Selected</span>
+                            {% elif h.status == 'shortlisted' %}
+                            <span class="badge bg-warning text-dark">Shortlisted</span>
+                            {% elif h.status == 'rejected' %}
+                            <span class="badge bg-danger">Rejected</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Applied</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-muted small">{{ h.application_date[:10] if h.application_date else '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No placement history yet. <a href="{{ url_for('student.drives') }}">Browse drives</a> to get started.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

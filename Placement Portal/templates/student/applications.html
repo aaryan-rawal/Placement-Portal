@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">My Applications</h2>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Company</th>
+                <th>Job Title</th>
+                <th>Date Applied</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in aps %}
+            <tr>
+                <td>{{ a.company_name }}</td>
+                <td>{{ a.job_title }}</td>
+                <td>{{ a.application_date }}</td>
+                <td>
+                    {% if a.status == 'applied' %}
+                    <span class="badge bg-secondary">Applied</span>
+                    {% elif a.status == 'shortlisted' %}
+                    <span class="badge bg-primary">Shortlisted</span>
+                    {% elif a.status == 'selected' %}
+                    <span class="badge bg-success">Selected</span>
+                    {% elif a.status == 'rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                    {% else %}
+                    <span class="badge bg-info">{{ a.status }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="text-center">You haven't applied to any drives yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

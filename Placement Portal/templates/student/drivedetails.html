@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">{{ dr.job_title }} at {{ dr.company_name }}</h2>
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Location:</strong> {{ dr.location }}</p>
+                <p><strong>Salary:</strong> {{ dr.salary }}</p>
+                <p><strong>Deadline:</strong> {{ dr.application_deadline }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Minimum CGPA:</strong> {{ dr.cgpa_requirement }}</p>
+                <p><strong>Eligible Branches:</strong> {{ dr.eligible_branches }}</p>
+            </div>
+        </div>
+        <hr>
+        <h5>Company Description</h5>
+        <p>{{ dr.description }}</p>
+        <hr>
+        <h5>Job Description</h5>
+        <p style="white-space: pre-wrap;">{{ dr.job_description }}</p>
+        
+        <div class="mt-4">
+            {% if ap %}
+                <button class="btn btn-success" disabled>Already Applied</button>
+                <span class="ms-2 text-muted">Status: {{ ap.status }}</span>
+            {% else %}
+                <form action="{{ url_for('student.apply', did=dr.drive_id) }}" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-primary">Apply Now</button>
+                </form>
+            {% endif %}
+            <a href="{{ url_for('student.drives') }}" class="btn btn-secondary ms-2">Back to Drives</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

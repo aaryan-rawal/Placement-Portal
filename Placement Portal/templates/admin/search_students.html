@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">Search Students</h2>
+<input type="text" id="studentSearch" class="form-control mb-3" placeholder="Search students by name, email, branch, or skills..." onkeyup="filterTable('studentSearch', 'studentsTable')">
+<div class="table-responsive">
+    <table class="table table-striped" id="studentsTable">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Branch</th>
+                <th>CGPA</th>
+                <th>Skills</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in sts %}
+            <tr>
+                <td>{{ s.name }}</td>
+                <td>{{ s.email }}</td>
+                <td>{{ s.branch or 'N/A' }}</td>
+                <td>{{ s.cgpa or 'N/A' }}</td>
+                <td>{{ s.skills or 'N/A' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/search.js') }}"></script>
+{% endblock %}

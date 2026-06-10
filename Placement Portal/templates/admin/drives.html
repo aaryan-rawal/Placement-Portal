@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">Manage Placement Drives</h2>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Company</th>
+                <th>Job Title</th>
+                <th>Deadline</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in drs %}
+            <tr>
+                <td>{{ d.company_name }}</td>
+                <td>{{ d.job_title }}</td>
+                <td>{{ d.application_deadline }}</td>
+                <td>
+                    {% if d.status == 'approved' %}
+                    <span class="badge bg-success">Approved</span>
+                    {% elif d.status == 'rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                    {% elif d.status == 'closed' %}
+                    <span class="badge bg-secondary">Closed</span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if d.status == 'pending' %}
+                    <form method="POST" action="{{ url_for('admin.approve_drive', did=d.drive_id) }}" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.reject_drive', did=d.drive_id) }}" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

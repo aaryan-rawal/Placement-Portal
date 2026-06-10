@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">Search Companies</h2>
+<input type="text" id="companySearch" class="form-control mb-3" placeholder="Search companies by name, HR, or email..." onkeyup="filterTable('companySearch', 'companiesTable')">
+<div class="table-responsive">
+    <table class="table table-striped" id="companiesTable">
+        <thead>
+            <tr>
+                <th>Company Name</th>
+                <th>HR Name</th>
+                <th>Email</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in cos %}
+            <tr>
+                <td>{{ c.company_name }}</td>
+                <td>{{ c.hr_name }}</td>
+                <td>{{ c.email }}</td>
+                <td>
+                    {% if c.approval_status == 'approved' %}
+                    <span class="badge bg-success">Approved</span>
+                    {% elif c.approval_status == 'rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/search.js') }}"></script>
+{% endblock %}

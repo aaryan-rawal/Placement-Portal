@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-home me-2"></i>Student Dashboard</h2>
+
+{% if not s.profile_complete %}
+<div class="alert alert-warning d-flex justify-content-between align-items-center mb-4">
+    <span><i class="fas fa-exclamation-triangle me-2"></i>Your profile is incomplete. Complete it to apply for drives.</span>
+    <a href="{{ url_for('student.editprofile') }}" class="btn btn-sm btn-warning">Complete Profile</a>
+</div>
+{% endif %}
+
+<div class="row mb-4">
+    <div class="col-6 col-md-3 mb-3">
+        <div class="stat-card">
+            <h3>{{ total }}</h3>
+            <p>Total Applied</p>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+        <div class="stat-card">
+            <h3 class="text-warning">{{ shortlisted }}</h3>
+            <p>Shortlisted</p>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+        <div class="stat-card">
+            <h3 class="text-success">{{ selected }}</h3>
+            <p>Selected</p>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+        <div class="stat-card">
+            <h3 class="text-danger">{{ rejected }}</h3>
+            <p>Rejected</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                <div class="list-group list-group-flush">
+                    <a href="{{ url_for('student.drives') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-briefcase me-2 text-primary"></i>Browse Drives
+                    </a>
+                    <a href="{{ url_for('student.recommendeddrives') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-star me-2 text-warning"></i>Recommended Drives
+                    </a>
+                    <a href="{{ url_for('student.applications') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-file-alt me-2 text-primary"></i>My Applications
+                    </a>
+                    <a href="{{ url_for('student.placementhistory') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-history me-2 text-primary"></i>Placement History
+                    </a>
+                    <a href="{{ url_for('student.editprofile') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-user-edit me-2 text-primary"></i>Update Profile
+                    </a>
+                    <a href="{{ url_for('student.companysearch') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-search me-2 text-primary"></i>Search Companies
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-clock me-2"></i>Recent Applications</h5>
+                {% if recent %}
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Company</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in recent %}
+                            <tr>
+                                <td>{{ a.company_name }}</td>
+                                <td>{{ a.job_title }}</td>
+                                <td>
+                                    {% if a.status == 'selected' %}
+                                    <span class="badge bg-success">Selected</span>
+                                    {% elif a.status == 'shortlisted' %}
+                                    <span class="badge bg-warning text-dark">Shortlisted</span>
+                                    {% elif a.status == 'rejected' %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Applied</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small">{{ a.application_date[:10] if a.application_date else '—' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mt-3">You haven't applied to any drives yet.
+                    <a href="{{ url_for('student.drives') }}">Browse drives</a>
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row align-items-center py-5 fade-in">
+    <div class="col-lg-6 text-center text-lg-start mb-5 mb-lg-0">
+        <h1 class="display-4 fw-bold text-primary mb-3">Launch Your Career with Top Companies</h1>
+        <p class="lead text-muted mb-4">The ultimate placement portal connecting talented students with industry-leading organizations. Your dream job is just a click away.</p>
+        {% if not session.get('uid') %}
+        <div class="d-flex justify-content-center justify-content-lg-start gap-3">
+            <a href="{{ url_for('auth.register_student') }}" class="btn btn-primary btn-lg"><i class="fas fa-user-graduate me-2"></i>Register as Student</a>
+            <a href="{{ url_for('auth.register_company') }}" class="btn btn-outline-primary btn-lg"><i class="fas fa-building me-2"></i>Register as Company</a>
+        </div>
+        <div class="mt-3">
+            <span class="text-muted">Already have an account?</span> <a href="{{ url_for('auth.login') }}" class="text-decoration-none fw-bold">Login here</a>
+        </div>
+        {% else %}
+        <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg"><i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard</a>
+        {% endif %}
+    </div>
+    <div class="col-lg-6 text-center">
+        <img src="https://picsum.photos/seed/placement/600/400" alt="Placement Illustration" class="img-fluid rounded-4 shadow-lg">
+    </div>
+</div>
+<div class="row py-5 bg-light rounded-4 my-5 text-center fade-in delay-1">
+    <div class="col-md-3 col-6 mb-4 mb-md-0">
+        <div class="p-3">
+            <i class="fas fa-users fa-3x text-primary mb-3"></i>
+            <h2 class="fw-bold">500+</h2>
+            <p class="text-muted mb-0">Total Students</p>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-4 mb-md-0">
+        <div class="p-3">
+            <i class="fas fa-building fa-3x text-success mb-3"></i>
+            <h2 class="fw-bold">50+</h2>
+            <p class="text-muted mb-0">Total Companies</p>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="p-3">
+            <i class="fas fa-briefcase fa-3x text-warning mb-3"></i>
+            <h2 class="fw-bold">120+</h2>
+            <p class="text-muted mb-0">Total Drives</p>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="p-3">
+            <i class="fas fa-file-alt fa-3x text-danger mb-3"></i>
+            <h2 class="fw-bold">10k+</h2>
+            <p class="text-muted mb-0">Total Applications</p>
+        </div>
+    </div>
+</div>
+<div class="py-5 text-center fade-in delay-2">
+    <h2 class="fw-bold mb-5">How It Works</h2>
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm card-hover-lift">
+                <div class="card-body p-4">
+                    <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex p-3 mb-3">
+                        <i class="fas fa-user-plus fa-2x text-primary"></i>
+                    </div>
+                    <h4 class="fw-bold">1. Register</h4>
+                    <p class="text-muted">Create your profile, upload your resume, and showcase your skills and education.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm card-hover-lift">
+                <div class="card-body p-4">
+                    <div class="rounded-circle bg-success bg-opacity-10 d-inline-flex p-3 mb-3">
+                        <i class="fas fa-paper-plane fa-2x text-success"></i>
+                    </div>
+                    <h4 class="fw-bold">2. Apply</h4>
+                    <p class="text-muted">Browse through available placement drives and apply to companies that match your profile.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm card-hover-lift">
+                <div class="card-body p-4">
+                    <div class="rounded-circle bg-warning bg-opacity-10 d-inline-flex p-3 mb-3">
+                        <i class="fas fa-handshake fa-2x text-warning"></i>
+                    </div>
+                    <h4 class="fw-bold">3. Get Placed</h4>
+                    <p class="text-muted">Attend interviews, track your application status, and secure your dream job.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="py-5 bg-light rounded-4 my-5 text-center fade-in delay-3">
+    <h2 class="fw-bold mb-4">Featured Companies</h2>
+    <p class="text-muted mb-5">Top organizations hiring from our campus</p>
+    <div class="row justify-content-center">
+        <div class="col-md-2 col-4 mb-4">
+            <i class="fab fa-google fa-3x text-muted"></i>
+        </div>
+        <div class="col-md-2 col-4 mb-4">
+            <i class="fab fa-microsoft fa-3x text-muted"></i>
+        </div>
+        <div class="col-md-2 col-4 mb-4">
+            <i class="fab fa-amazon fa-3x text-muted"></i>
+        </div>
+        <div class="col-md-2 col-4 mb-4">
+            <i class="fab fa-apple fa-3x text-muted"></i>
+        </div>
+        <div class="col-md-2 col-4 mb-4">
+            <i class="fab fa-meta fa-3x text-muted"></i>
+        </div>
+    </div>
+</div>
+{% endblock %}

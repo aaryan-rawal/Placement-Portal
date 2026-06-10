@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-users me-2"></i>Applicants for {{ dr.job_title }}</h2>
+    <a href="{{ url_for('company.drives') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-arrow-left me-1"></i> Back to Drives
+    </a>
+</div>
+<div class="row mb-4">
+    <div class="col-6 col-md-3 mb-2">
+        <div class="stat-card">
+            <h3>{{ total }}</h3>
+            <p>Total Applicants</p>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-2">
+        <div class="stat-card">
+            <h3 class="text-warning">{{ shortlisted }}</h3>
+            <p>Shortlisted</p>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-2">
+        <div class="stat-card">
+            <h3 class="text-success">{{ selected }}</h3>
+            <p>Selected</p>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-2">
+        <div class="stat-card">
+            <h3 class="text-danger">{{ rejected }}</h3>
+            <p>Rejected</p>
+        </div>
+    </div>
+</div>
+<ul class="nav nav-tabs mb-3" id="applicantTabs">
+    <li class="nav-item">
+        <a class="nav-link active" href="#" onclick="filterApplicants('all', this)">All</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="#" onclick="filterApplicants('applied', this)">Applied</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="#" onclick="filterApplicants('shortlisted', this)">Shortlisted</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="#" onclick="filterApplicants('selected', this)">Selected</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="#" onclick="filterApplicants('rejected', this)">Rejected</a>
+    </li>
+</ul>
+<div class="table-responsive">
+    <table class="table table-striped align-middle" id="applicantsTable">
+        <thead class="table-dark">
+            <tr>
+                <th>Profile</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Branch</th>
+                <th>CGPA</th>
+                <th>Applied On</th>
+                <th>Status</th>
+                <th>Resume</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in aps %}
+            <tr data-status="{{ a.status }}">
+                <td>
+                    {% if a.profilePic %}
+                    <img src="{{ url_for('static', filename=a.profilePic) }}" alt="Profile"
+                         class="rounded-circle" style="width:40px;height:40px;object-fit:cover;">
+                    {% else %}
+                    <img src="{{ url_for('static', filename='images/defaultprofile.png') }}" alt="Default"
+                         class="rounded-circle" style="width:40px;height:40px;object-fit:cover;">
+                    {% endif %}
+                </td>
+                <td><strong>{{ a.name }}</strong></td>
+                <td>{{ a.email }}</td>
+                <td>{{ a.branch or '—' }}</td>
+                <td>{{ a.cgpa or '—' }}</td>
+                <td>{{ a.application_date[:10] if a.application_date else '—' }}</td>
+                <td>
+                    {% if a.status == 'selected' %}
+                        <span class="badge bg-success">Selected</span>
+                    {% elif a.status == 'shortlisted' %}
+                        <span class="badge bg-warning text-dark">Shortlisted</span>
+                    {% elif a.status == 'rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Applied</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if a.resumePath %}
+                    <a href="{{ url_for('static', filename=a.resumePath) }}" target="_blank"
+                       class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-download me-1"></i>Resume
+                    </a>
+                    {% else %}
+                    <span class="text-muted small">No Resume</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if a.status != 'shortlisted' %}
+                    <form method="POST"
+                          action="{{ url_for('company.update_applicant_status', did=dr.drive_id, aid=a.application_id) }}"
+                          class="d-inline">
+                        <input type="hidden" name="status" value="shortlisted">
+                        <button type="submit" class="btn btn-sm btn-warning mb-1"
+                                title="Shortlist">
+                            <i class="fas fa-star me-1"></i>Shortlist
+                        </button>
+                    </form>
+                    {% endif %}
+                    {% if a.status != 'selected' %}
+                    <form method="POST"
+                          action="{{ url_for('company.update_applicant_status', did=dr.drive_id, aid=a.application_id) }}"
+                          class="d-inline">
+                        <input type="hidden" name="status" value="selected">
+                        <button type="submit" class="btn btn-sm btn-success mb-1"
+                                title="Select">
+                            <i class="fas fa-check me-1"></i>Select
+                        </button>
+                    </form>
+                    {% endif %}
+                    {% if a.status != 'rejected' %}
+                    <form method="POST"
+                          action="{{ url_for('company.update_applicant_status', did=dr.drive_id, aid=a.application_id) }}"
+                          class="d-inline"
+                          onsubmit="return confirm('Reject this applicant?')">
+                        <input type="hidden" name="status" value="rejected">
+                        <button type="submit" class="btn btn-sm btn-danger mb-1"
+                                title="Reject">
+                            <i class="fas fa-times me-1"></i>Reject
+                        </button>
+                    </form>
+                    {% endif %}
+                    {% if a.status != 'applied' %}
+                    <form method="POST"
+                          action="{{ url_for('company.update_applicant_status', did=dr.drive_id, aid=a.application_id) }}"
+                          class="d-inline">
+                        <input type="hidden" name="status" value="applied">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary mb-1"
+                                title="Reset to Applied">
+                            <i class="fas fa-undo"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="9" class="text-center text-muted py-4">No applicants yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterApplicants(status, el) {
+    document.querySelectorAll('#applicantTabs .nav-link').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('#applicantsTable tbody tr[data-status]').forEach(row => {
+        row.style.display = (status === 'all' || row.dataset.status === status) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}
