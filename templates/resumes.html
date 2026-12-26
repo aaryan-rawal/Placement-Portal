@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block body %}
+{{heading('Résumé library')}}
+<p>Keep up to five versions. Activating a version replaces your live résumé on every application, including earlier ones. Removing a saved copy leaves the live document unchanged.</p>
+<form method="post" class="card card-body grid mb-4" enctype="multipart/form-data">{{token()}}{{field('label','Version label',attrs='maxlength=60')}}{{field('resume','PDF · up to 2 MB',type='file',attrs='accept=".pdf"')}}<div><button name="action" value="save" class="btn btn-primary">Save version</button></div></form>
+{% for r in choices %}<form class="card card-body d-flex flex-row flex-wrap gap-2 align-items-center mb-2" method="post">{{token()}}<input type="hidden" name="id" value="{{r.id}}"><strong class="me-auto">{{r.label}}</strong><button name="action" value="activate" class="btn btn-outline-primary" data-confirm="Change your live résumé across all applications?">Make live</button><button name="action" value="remove" class="btn btn-outline-danger" data-confirm="Remove this saved version?">Remove</button></form>{% else %}<p>No saved versions yet.</p>{% endfor %}
+{% endblock %}
