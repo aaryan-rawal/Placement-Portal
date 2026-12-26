@@ -1,0 +1,16 @@
+*
+!app.py
+!models.py
+!views/
+!views/**
+!extensions.py
+!services/
+!services/**
+!requirements.txt
+!templates/
+!templates/**
+!static/
+!static/**
+!migrations/
+!migrations/**
+**/__pycache__/
