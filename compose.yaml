@@ -1,0 +1,89 @@
+x-app: &app
+  build: .
+  environment: &env
+    PORTAL_ENV: development
+    SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+    DATABASE_URL: postgresql+psycopg://portal:${DB_PASSWORD}@db/campus
+    REDIS_URL: redis://redis:6379/0
+    BASE_URL: ${BASE_URL:-http://localhost:8000}
+    MAIL_QUEUE: ${MAIL_QUEUE:-on}
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    MAIL_FROM: ${MAIL_FROM:-placement@example.org}
+    CLAMD_HOST: clamav
+    ADMIN_TOTP_REQUIRED: ${ADMIN_TOTP_REQUIRED:-0}
+    BACKUP_KEY: ${BACKUP_KEY:-}
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: portal
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_DB: campus
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "portal", "-d", "campus"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  clamav:
+    image: clamav/clamav:stable
+    volumes:
+      - clamdb:/var/lib/clamav
+  web:
+    <<: *app
+    environment:
+      <<: *env
+      ADMIN_GATE_PIN: ${ADMIN_GATE_PIN:?Set ADMIN_GATE_PIN}
+      COMPANY_GATE_PIN: ${COMPANY_GATE_PIN:?Set COMPANY_GATE_PIN}
+      REQUIRE_STAFF_GATES: "1"
+    ports:
+      - "127.0.0.1:8000:8000"
+    command: ["sh", "-c", "python -m flask --app app db upgrade && exec gunicorn --workers 2 --bind 0.0.0.0:8000 app:app"]
+  worker:
+    <<: *app
+    command: ["rq", "worker", "mail", "--url", "redis://redis:6379/0", "--with-scheduler"]
+  maintenance:
+    <<: *app
+    environment:
+      <<: *env
+      VERIFY_DATABASE_URL: postgresql://portal:${DB_PASSWORD}@db/restorecheck
+      PGPASSWORD: ${DB_PASSWORD}
+    volumes:
+      - backups:/backups
+    # Daily: back up, prove the backup restores, then apply RETENTION.md.
+    command:
+      - sh
+      - -c
+      - |
+        sleep 30
+        createdb -h db -U portal restorecheck 2>/dev/null || true
+        while true; do
+          python -m flask --app app rescan --apply || echo "RESCAN FAILED"
+          if python -m flask --app app backup --dir /backups && python -m flask --app app verify-backup --dir /backups; then
+            python -m flask --app app retention --apply
+          else
+            echo "BACKUP OR RESTORE CHECK FAILED; retention skipped"
+          fi
+          sleep 86400
+        done
+volumes:
+  pgdata:
+  clamdb:
+  backups:
