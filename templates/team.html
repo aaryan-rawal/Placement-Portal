@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block body %}
+{{heading('Hiring team')}}
+{% if incoming %}<section class="card card-body my-3"><h4>{{incoming.organization.owner.name}} · {{incoming.role}}</h4>
+{% if not incoming.accepted %}<p>Joining gives you access to this employer’s workspace. Use a separate approved staff account without existing drives.</p><form method="post">{{token()}}<button class="btn btn-primary" name="action" value="accept">Accept invitation</button></form>{% endif %}
+<form class="mt-2" method="post">{{token()}}<input type="hidden" name="id" value="{{incoming.id}}"><button name="action" value="decline" data-confirm="Leave this team?" class="btn btn-outline-danger">{{'Leave team' if incoming.accepted else 'Decline'}}</button></form></section>{% endif %}
+{% if team_role()=='owner' %}<p class="my-3">Invite an approved company account by its verified email. Recruiters manage drives and offers. Interviewers see only their assigned slots.</p>
+<form class="card card-body grid mb-4" method="post">{{token()}}{{field('email','Staff email',type='email')}}<label>Access<select class="form-select" name="role"><option value="interviewer">Interviewer</option><option value="recruiter">Recruiter</option></select></label><div><button class="btn btn-primary" name="action" value="invite">Invite staff</button></div></form>
+{% call table(['Staff','Role','Access','']) %}{% for m in team %}<tr><td>{{m.company.user.name}} · {{m.company.user.email}}</td><td>{{m.role}}</td><td>{{'Active' if m.accepted else 'Invited'}}</td><td><form method="post">{{token()}}<input type="hidden" name="id" value="{{m.id}}"><button class="btn btn-sm btn-outline-danger" name="action" value="remove" data-confirm="Remove access?">Remove</button></form></td></tr>{% else %}<tr><td colspan="4">No other members yet.</td></tr>{% endfor %}{% endcall %}{% endif %}
+{% endblock %}
