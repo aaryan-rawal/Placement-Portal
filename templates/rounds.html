@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block body %}
+<a href="/drive/{{d.id}}">Back to {{d.title}}</a>
+<div class="my-3">{{heading('Interview rounds')}}</div>
+{% set manage=role=='company' and d.status in ['approved','closed'] %}
+{% if manage %}<form method="post" action="/drive/{{d.id}}/rounds" class="row g-2 mb-4">{{token()}}<div class="col-md-6"><input class="form-control" name="name" aria-label="Round name" placeholder="Round name, e.g. Technical 1" maxlength="80" value="{{request.form.get('name','') if g.problem else ''}}" required></div><div class="col-auto"><button class="btn btn-primary">Add round</button></div></form>{% endif %}
+{% for r in rounds %}<div class="card mb-4"><div class="card-body"><h5>{{r.name}}</h5>
+{% if manage %}<form method="post" action="/rounds/{{r.id}}/slots" class="grid mb-3">{{token()}}
+{{field('start','First slot starts · IST',type='datetime-local')}}{{field('minutes','Minutes per slot',30,'number',attrs='min=5 max=480')}}{{field('count','Number of back-to-back slots',4,'number',attrs='min=1 max=30')}}{{field('venue','Room or meeting link',attrs='maxlength=200')}}
+<label>Interviewer<select class="form-select" name="interviewer">{% for c in staff %}<option value="{{c.id}}" {{'selected' if me.id==c.id}}>{{c.user.name}}</option>{% endfor %}</select></label><div class="wide"><button class="btn btn-outline-primary">Add slots</button></div></form>{% endif %}
+{% call table(['When','Venue or link','Booked by','']) %}
+{% for s in r.slots %}<tr><td>{{s.startsAt|ist}}</td><td class="text-break">{{s.venue}}<small class="d-block">{% for c in staff if c.id==s.interviewer %}{{c.user.name}}{% endfor %}</small></td><td>{% if s.application %}<a href="/students/{{s.studentId}}">{{s.application.student.user.name}}</a>{% else %}<span class="text-muted">Free</span>{% endif %}</td><td>{% if role=='company' %}{% if s.reschedule %}<form method="post" action="/reschedule/{{s.id}}">{{token()}}<p>{{s.reschedule}}</p><button class="btn btn-sm btn-primary" name="decision" value="approve" data-confirm="Release the current booking so the student can book again?">Approve</button><button class="btn btn-sm btn-secondary" name="decision" value="deny">Decline</button></form>{% endif %}{% include 'score.html' %}{% if future(s) %}<details><summary>Reassign</summary><form action="/slots/{{s.id}}/assign" method="post">{{token()}}<select class="form-select" aria-label="Replacement interviewer" name="interviewer">{% for c in staff %}<option value="{{c.id}}">{{c.user.name}}</option>{% endfor %}</select><button class="btn btn-primary btn-sm">Assign</button></form></details>{{post('/slots/'~s.id~'/cancel','Cancel','outline-danger','Cancel this slot?')}}{% endif %}{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="text-center text-muted">No slots yet.</td></tr>{% endfor %}
+{% endcall %}</div></div>
+{% else %}<p class="text-muted">No rounds yet.</p>{% endfor %}
+{% endblock %}
