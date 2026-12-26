@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Placement Cell{% endblock %}</title>
+<link rel="stylesheet" href="/static/vendor/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="/static/css/style.css">
+<script defer src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script defer src="/static/js/main.js"></script>
+{% block scripts %}{% endblock %}
+</head>
+<body><a class="visually-hidden-focusable" href="#content">Skip to content</a>
+{% set me=g.user|default(none) %}
+{% set role=me.role if me else '' %}
+{% macro token() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro post(path,label,style='outline-secondary',confirm='') %}<form class="d-inline" method="post" action="{{path}}">{{token()}}<button class="btn btn-sm btn-{{style}}" {% if confirm %}data-confirm="{{confirm}}"{% endif %}>{{label}}</button></form>{% endmacro %}
+{% macro reject(path) %}<details><summary class="text-danger">Reject</summary><form method="post" action="{{path}}">{{token()}}<input class="form-control" name="reason" aria-label="Correction required" placeholder="What needs correcting?" maxlength="300" required><button class="btn btn-sm btn-danger" data-confirm="Reject and send this reason?">Confirm rejection</button></form></details>{% endmacro %}
+{% macro note(name,typed) %}{% if typed and g.bad==name %}<span class="invalid-feedback d-block fw-normal">{{g.problem}}</span>{% endif %}{% endmacro %}
+{% macro field(name,label,value='',type='text',required=true,attrs='',keep=true) %}{% set typed=g.problem and keep %}{% if typed and type not in ['password','file'] %}{% set value=request.form.get(name,value) %}{% endif %}<label class="form-label fw-semibold d-block mb-0">{{label}}<input class="form-control mt-1 {{'is-invalid' if typed and g.bad==name}}" name="{{name}}" type="{{type}}" value="{{value if value!=none else ''}}" {% if required %}required{% endif %} {{attrs|safe}}>{{note(name,typed)}}</label>{% endmacro %}
+{% macro area(name,label,value='',required=false) %}{% if g.problem %}{% set value=request.form.get(name,value) %}{% endif %}<label class="form-label fw-semibold d-block mb-0 wide">{{label}}<textarea class="form-control mt-1 {{'is-invalid' if g.problem and g.bad==name}}" name="{{name}}" rows="4" {% if required %}required{% endif %}>{{value or ''}}</textarea>{{note(name,g.problem)}}</label>{% endmacro %}
+{% macro badge(status) %}<span class="tag tag-{{status}}">{{status|capitalize}}</span>{% endmacro %}
+{% macro heading(title) %}<h2 class="mb-0">{{title}}</h2>{% endmacro %}
+{% macro stat(label,value,href='') %}<{{'a' if href else 'div'}} class="stat-card" {% if href %}href="{{href}}"{% endif %}><b>{{value}}</b><span>{{label}}</span></{{'a' if href else 'div'}}>{% endmacro %}
+{% macro stamp(day) %}<span class="stamp" title="Apply by {{day.strftime('%d %b %Y')}}"><b>{{day.strftime('%d')}}</b><span>{{day.strftime('%b')}}</span></span>{% endmacro %}
+{% macro photo(uid,show,name,size='') %}{% if show %}<img class="avatar {{size}}" alt="" src="/files/{{uid}}/image">{% else %}<span class="avatar initial {{size}}">{{name[:1]}}</span>{% endif %}{% endmacro %}
+{% macro search(options=[],people=false) %}
+<form class="row g-2 mb-3">
+{% if request.args.get('drive') %}<input type="hidden" name="drive" value="{{request.args.drive}}">{% endif %}
+<div class="col-md"><input class="form-control" name="q" aria-label="Search" placeholder="Search…" value="{{request.args.get('q','')}}" data-filter></div>
+{% if request.path=='/drives' %}
+<div class="col-12"><details {% if request.args|length>1 %}open{% endif %}><summary>More filters</summary>
+<div class="grid py-2">{{field('kind','Employment type',request.args.get('kind',''),required=false)}}{{field('location','Location',request.args.get('location',''),required=false)}}{{field('minimum','Minimum INR · numeric listings',request.args.get('minimum',''),'number',false,attrs='min=0')}}<label>Pay period<select name="period" class="form-select"><option value="">Any period</option>{% for k in ['month','year'] %}<option {{'selected' if request.args.period==k}}>{{k}}</option>{% endfor %}</select></label>
+{{field('until','Deadline on or before',request.args.get('until',''),'date',false)}}
+{% if role=='student' %}<div>{% for k,v in [('saved','Saved only'),('hide','Hide applied')] %}<label class="d-block"><input type="checkbox" name="{{k}}" value="1" {{'checked' if request.args.get(k)}}> {{v}}</label>{% endfor %}<label><input type="checkbox" name="sort" value="match" {{'checked' if request.args.sort=='match'}}> Sort by match</label></div>{% endif %}</div></details></div>{% endif %}
+{% if people %}<div class="col-auto"><select class="form-select" name="role" aria-label="Account type"><option value="company">Companies</option><option value="student" {% if request.args.role=='student' %}selected{% endif %}>Students</option></select></div>{% endif %}
+{% if options %}<div class="col-auto"><select class="form-select" aria-label="Status" name="status"><option value="">All statuses</option>{% for x in options %}<option value="{{x}}" {% if request.args.status==x %}selected{% endif %}>{{x|capitalize}}</option>{% endfor %}</select></div>{% endif %}
+<div class="col-auto"><button class="btn btn-primary">Search</button> <a class="btn btn-outline-secondary" href="{{request.path}}{{'?drive='~request.args.drive if request.args.drive else '?role=student' if people and request.args.role=='student' else ''}}">Clear</a></div></form>
+{% endmacro %}
+{% macro pager(page) %}{% if page.pages>1 %}<nav class="mt-3" aria-label="Pages"><ul class="pagination flex-wrap">{% for i in page.iter_pages() %}{% if i %}<li class="page-item {{'active' if i==page.page}}"><a class="page-link" href="?{{dict(request.args,page=i)|urlencode}}">{{i}}</a></li>{% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}{% endfor %}</ul></nav>{% endif %}{% endmacro %}
+{% macro table(heads) %}<div class="table-responsive card"><table class="table table-striped table-hover align-middle mb-0"><thead><tr>{% for h in heads %}<th>{{h}}</th>{% endfor %}</tr></thead><tbody>{{caller()}}</tbody></table></div>{% endmacro %}
+{% macro rows(items) %}
+<div>{% for d in items %}<a class="drive-row" href="/drive/{{d.id}}">{{stamp(d.deadline)}}<div><b>{{d.title}}</b><small class="d-block text-muted">{{d.company.name}}, {{d.location}}. {{d.kind}}</small></div>{{badge('expired' if d.status=='approved' and d.deadline<today() else d.status)}}</a>{% else %}<p class="text-muted my-3">No drives here yet.</p>{% endfor %}</div>
+{% endmacro %}
+{% if me %}
+{% if role=='admin' %}{% set links=[('/dashboard','Overview'),('/drives','Drives'),('/applications','Applications'),('/people?role=student','Students'),('/people','Companies'),('/analytics','Reports'),('/activity','Office log'),('/blacklist','Blocked accounts'),('/notifications','Notifications'),('/security','Security')] %}
+{% elif role=='student' %}{% set links=[('/dashboard','Overview'),('/drives?status=eligible','Open to you'),('/drives','All drives'),('/applications','My applications'),('/interviews','Interviews'),('/notifications','Notifications'),('/history','Placement record'),('/people','Companies'),('/profile','My profile')] %}
+{% elif employer.status=='approved' %}{% set links=[('/dashboard','Overview'),('/drive/new','Create drive'),('/drives','My drives'),('/company/drives','Company drives'),('/applications','Applicants'),('/analytics','Reports'),('/profile','Company profile'),('/notifications','Notifications'),('/security','Security')] %}
+{% else %}{% set links=[('/profile','Company profile'),('/notifications','Notifications'),('/security','Security')] %}{% endif %}
+{% if role=='admin' %}{% set links=links+[('/office','Office controls')] %}
+{% elif role=='student' %}{% set links=links+[('/drives?saved=1','Saved drives'),('/resumes','Résumés')] %}
+{% elif employer.status=='approved' %}{% if team_role()=='interviewer' %}{% set links=[('/notifications','Notifications'),('/security','Security')] %}{% endif %}{% set links=links+[('/team','Hiring team'),('/panel','Interview schedule')] %}{% endif %}
+{% set current=request.path~('?role=student' if request.path=='/people' and request.args.role=='student' else '?saved=1' if request.path=='/drives' and request.args.saved else '?status=eligible' if request.path=='/drives' and request.args.status=='eligible' else '') %}
+<div class="shell">
+<header class="side">
+<div class="d-flex d-lg-block justify-content-between align-items-center"><a class="brand" href="/">Placement Cell</a><button class="btn btn-sm menu-btn d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false">Menu</button></div>
+<nav class="collapse d-lg-block mt-3 mt-lg-0" id="menu" aria-label="Main">
+{% for path,label in links %}<a class="item {{'active' if current==path}}" href="{{path}}" {% if current==path %}aria-current="page"{% endif %}>{{label}}{% if path=='/notifications' and unread %} <span class="badge bg-warning text-dark">{{unread}}</span>{% endif %}</a>{% endfor %}
+<div class="who"><b>{{me.name}}</b><small>{{ {'admin':'Placement office','student':'Student','company':'Recruiter'}[role] }}</small><form method="post" action="/logout">{{token()}}<button class="item">Sign out</button></form></div>
+</nav>
+</header>
+{% else %}
+<div class="public">
+<header class="top"><a class="brand" href="/">Placement Cell</a><nav aria-label="Main">{% if portal is defined %}<a href="/{{portal}}">Portal home</a><a href="/{{portal}}/login">Sign in</a>{% else %}<a href="/">Home</a><a href="/login">Sign in</a><a href="/register/student">Register</a>{% endif %}</nav></header>
+{% endif %}
+<main class="page" id="content">
+{% if g.problem %}<div role="alert" class="alert alert-danger">Nothing was saved. {{g.problem}}{% if request.files %} Choose any files again before saving.{% endif %}</div>{% endif %}
+{% for category,msg in get_flashed_messages(with_categories=true) %}<div role="status" class="alert alert-{{category}} alert-dismissible">{{msg}}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}
+{% block body %}{% endblock %}
+</main>
+{% if not me %}<footer class="foot">© {{today().year}} Placement Cell. Campus recruitment portal.</footer>{% endif %}
+</div>
+</body>
+</html>
