@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block body %}
+{% if role!='company' %}<a href="/people">Back to companies</a>{% endif %}
+<div class="d-flex gap-3 align-items-center my-3">{{photo(c.id,image,c.name)}}<h2 class="mb-0">{{c.name}}</h2>{{badge(c.status)}}</div>
+<div class="card mb-4"><div class="card-body p-4"><h5>{{c.industry or 'Industry pending'}}, {{c.headquarters or 'Location pending'}}</h5><p class="prose">{{c.description or 'Profile not yet completed.'}}</p>
+{% if c.website %}<p><a href="{{c.website}}" rel="noreferrer">{{c.website}}</a></p>{% endif %}
+{% for k,v in c.details.items() %}{% if v and (role=='admin' or k in ['HR contact','Company size','Founded','Hiring process','Benefits','Work culture']) %}<p class="mb-1"><b>{{k}}:</b> {{v}}</p>{% endif %}{% endfor %}
+{% if role=='admin' %}<p>HR representative: {{c.user.name}}, {{c.user.email}}</p>{% if missing %}<div class="alert alert-warning">Approval requires {{missing|join(', ')}}</div>{% endif %}{% if not c.user.active %}<div class="alert alert-danger">Blocked account</div>{% endif %}<div class="d-flex gap-2">{% if not missing and c.user.active and c.status!='approved' %}{{post('/people/'~c.id~'/approved','Approve','success')}}{% endif %}{{post('/people/'~c.id~('/block' if c.user.active else '/restore'),'Block' if c.user.active else 'Restore','outline-danger' if c.user.active else 'success')}}{{reject('/people/'~c.id~'/rejected')}}</div>{% endif %}</div></div>
+<div class="card"><div class="card-body"><h5>Open drives</h5>{{rows(recent)}}</div></div>
+{% endblock %}
