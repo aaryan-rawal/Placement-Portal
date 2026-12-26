@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% set label='Placement Office' if portal=='admin' else 'Recruiter' %}
+{% block title %}{{label}} portal - Placement Cell{% endblock %}
+{% block scripts %}{% if mode=='gate' %}<script defer src="/static/js/gate.js"></script>{% endif %}{% endblock %}
+{% block body %}
+{% if mode in ['home','all'] %}
+{% if mode=='home' %}<section class="hero"><p class="eyebrow">{{label}} portal</p>
+<h1>{{'Placement drives at a glance' if portal=='admin' else 'Hire from campus with confidence'}}</h1>
+<p>{{'Monitor every active drive and student participation.' if portal=='admin' else 'Post drives, review applicants and schedule interviews.'}}</p>
+{% if not g.user %}<a class="btn btn-mark btn-lg" href="/{{portal}}/login">Sign in</a>{% if portal=='company' %} <a class="btn btn-outline-light btn-lg" href="/company/register">Register</a>{% endif %}{% else %}<a class="btn btn-mark btn-lg" href="/company/drives">All company drives</a>{% endif %}</section>
+{% else %}<h2 class="mb-1">{{company.name}} · all drives</h2><p class="text-muted">Drives you manage are highlighted and open on click.</p>{% endif %}
+{% if g.user and company %}
+<div class="stats">{{stat('Drives' if mode=='all' else 'Active drives',drives|length)}}{{stat('Students: not rejected / applied',total[0]~'/'~total[1])}}</div>
+{% for d in drives %}{% set own=mode=='all' %}{% set n,m=counts.get(d.id,(0,0)) %}<{{'a href="/drive/%d"'|format(d.id)|safe if own else 'div'}} class="drive-row {{'mine' if own}}">{{stamp(d.deadline)}}<div><b>{{d.title}}</b><small class="d-block text-muted">{{d.location}}. {{d.kind}}{% if portal=='admin' %}, {{d.company.name}}{% endif %}{% if mode=='all' %}, {{d.status}}. HR: {{d.company.user.name}}{% endif %}</small></div><span class="tag" title="Not rejected / total applicants">{{n}}/{{m}}</span></{{'a' if own else 'div'}}>{% else %}<p class="text-muted">No drives to show.</p>{% endfor %}
+{% elif portal=='company' %}<div class="feature"><h4>Your company’s drives</h4><p class="text-muted mb-0">Sign in with an approved account to see them.</p></div>{% endif %}
+{% else %}
+<div class="card narrow auth-card"><div class="card-body p-4 p-sm-5">
+<p class="eyebrow">{{label}} portal</p>
+<h3 class="mb-3">{{ {'gate':'Restricted access','login':'Sign in','register':'Create account'}[mode] }}</h3>
+{% if mode=='gate' %}<p class="text-muted">Enter the 8-digit access PIN. {{left}} attempt{{'s' if left>1 else ''}} remaining.</p>{% endif %}
+<form class="vstack gap-3" method="post">{{token()}}
+{% if mode=='register' %}{{field('name','Full name' if portal=='admin' else 'HR representative name',attrs='maxlength=100')}}
+{% if portal=='company' %}{{field('company_name','Company name',attrs='maxlength=100')}}{% endif %}{% endif %}
+{% if mode!='gate' %}{{field('email','Email address',type='email',attrs='autocomplete=email')}}{% endif %}
+{% if mode=='gate' %}
+<div id="manual-pin">
+<div class="fw-semibold" id="pin-label">Access PIN</div>
+<div id="pin-display" class="form-control text-center my-2" tabindex="0" role="textbox" aria-label="Access PIN" aria-describedby="pin-help" aria-readonly="true"></div>
+<small id="pin-help" class="d-block text-muted mb-2">Type the digits or use the keypad. Pasting is disabled.</small>
+<div class="pin-pad" role="group" aria-label="PIN keypad">
+{% for k in ['1','2','3','4','5','6','7','8','9','Clear','0','Delete'] %}<button type="button" class="btn btn-outline-primary" data-pin-key="{{k}}">{{k}}</button>{% endfor %}
+</div>
+<span id="pin-count" role="status" class="visually-hidden"></span>
+<noscript>Enable JavaScript to enter the PIN.</noscript>
+</div>
+{% else %}{{field('password','Password',type='password',attrs='autocomplete=new-password minlength=12 maxlength=128' if mode=='register' else 'autocomplete=current-password')}}{% endif %}
+{% if mode=='register' %}{{field('confirm','Confirm password',type='password',attrs='autocomplete=new-password')}}{% endif %}
+<button class="btn btn-primary btn-lg" {% if mode=="gate" %}disabled{% endif %}>{{ {'gate':'Unlock','login':'Sign in','register':'Create account'}[mode] }}</button>
+</form>
+{% if mode=='login' %}<p class="text-center mt-3 mb-0"><a href="/forgot">Forgot password?</a>{% if portal=='company' %}<br>Not registered? <a href="/company/register">Register</a>{% endif %}</p>{% elif mode=='register' %}<p class="text-center mt-3 mb-0">Already registered? <a href="/{{portal}}/login">Sign in</a></p>{% endif %}
+</div></div>
+{% endif %}
+{% endblock %}
