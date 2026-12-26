@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="mb-3">{{heading('Placement record')}}</div>{% include 'counts.html' %}
+{% call table(['Role','Company','Location','Compensation','Applied','Status']) %}
+{% for a in page.items %}{% set d=a.drive %}<tr><td><a href="/drive/{{d.id}}">{{d.title}}</a></td><td>{{d.company.name}}<small class="d-block text-muted">{{d.company.industry or 'Industry pending'}}</small></td><td>{{d.location}}</td><td>{{d.salary or 'Pay not listed'}}</td><td>{{a.created|india_date}}</td><td>{{badge(a.status)}} <a href="/track/{{a.id}}">Timeline</a></td></tr>{% else %}<tr><td colspan="6" class="text-center py-4">No applications yet. <a href="/drives">Browse drives</a></td></tr>{% endfor %}
+{% endcall %}{{pager(page)}}
+{% endblock %}
