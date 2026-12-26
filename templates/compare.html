@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block body %}
+<a href="/applications">Back to applicants</a><h2 class="my-3">Compare candidates</h2>
+{% call table(['Student','Drive','Year','Branch','CGPA','Skills','Stage']) %}{% for a in candidates %}{% set s=a.student %}<tr><td><a href="/students/{{s.id}}">{{s.user.name}}</a></td><td>{{a.drive.title}}</td><td>{{s.year}}</td><td>{{s.branch}}</td><td>{{s.cgpa}}</td><td>{{s.skills}}</td><td>{{badge(a.status)}}</td></tr>{% endfor %}{% endcall %}
+{% endblock %}
