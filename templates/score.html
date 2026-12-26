@@ -1,0 +1,4 @@
+{% set result=evaluation(s) %}
+{% if result %}<details><summary>{{result.outcome|capitalize}} · {{result.score or 'Absent'}}{% if result.score %}/10{% endif %}</summary>{{result.notes}}</details>
+{% elif s.application and s.application.status=='shortlisted' and not future(s) %}<details><summary>Scorecard</summary><form class="vstack gap-2 py-2" method="post" action="/evaluate/{{s.id}}">{{token()}}
+<label>Attendance and decision<select class="form-select" name="outcome"><option value="pass">Present · advance</option><option value="fail">Present · reject</option><option value="absent">Absent · reject</option></select></label>{{field('score','Rating 1–10 if present',type='number',required=false,attrs='min=1 max=10')}}{{area('notes','Internal feedback',required=true)}}<button class="btn btn-primary" data-confirm="Submit the final decision? A fail or absence rejects the application.">Submit evaluation</button></form></details>{% endif %}
