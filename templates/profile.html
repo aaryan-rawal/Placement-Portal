@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% macro edu(e) %}
+{% set mine=request.path=='/education' and request.form.get('id','')==(e.id|string if e else '') %}
+<details class="card mb-2" {% if g.problem and mine %}open{% endif %}><summary class="card-header bg-white">{{e.level~' · '~e.institute if e else '+ Add education'}}</summary>
+<form method="post" action="/education" class="card-body grid">{{token()}}
+{% if e %}<input type="hidden" name="id" value="{{e.id}}">{% endif %}
+<label class="form-label fw-semibold mb-0">Qualification<select class="form-select mt-1" name="level" required>{% for l in levels %}<option {% if (request.form.get('level') if g.problem and mine else e.level if e else '')==l %}selected{% endif %}>{{l}}</option>{% endfor %}</select></label>{{field('institute','Institution',e.institute,keep=mine)}}{{field('board','Board or university',e.board,required=false,keep=mine)}}{{field('specialization','Specialization',e.specialization,required=false,keep=mine)}}{{field('score','Grade or percentage',e.score,required=false,keep=mine)}}{{field('start','Start year',e.start,'number',false,keep=mine)}}{{field('end','End year',e.end,'number',false,keep=mine)}}
+{% if mine %}<div class="wide">{{note(g.bad,g.problem)}}</div>{% endif %}
+<div class="wide d-flex gap-2"><button class="btn btn-primary">Save education</button>{% if e and (e.level not in required_levels or education|selectattr('level','equalto',e.level)|list|length>1) %}<button class="btn btn-outline-danger" name="remove" value="1" data-confirm="Remove this record?" formnovalidate>Remove</button>{% endif %}</div></form></details>
+{% endmacro %}
+{% block body %}
+{% if student %}<a href="/profile">Back to my profile</a>{% else %}<div class="alert alert-{{'success' if p.status=='approved' else 'warning'}}"><b>{{p.name}}</b> {{badge(p.status)}} {{p.correction or ""}} {% if missing %}Complete your company profile for approval. Missing {{missing|join(', ')}}.{% elif p.status=='pending' %}Your profile is waiting for placement office approval.{% elif p.status=='rejected' %}Review your details and save to resubmit for approval.{% endif %}</div>{% endif %}
+<div class="d-flex gap-3 align-items-center my-3">{{heading('My profile')}}{% if 'image' in docs %}<img class="avatar" alt="Profile" src="/files/{{me.id}}/image">{% endif %}</div>
+<div class="card mb-4"><form method="post" enctype="multipart/form-data" class="card-body p-4 grid">{{token()}}
+{{field('name','Full name' if student else 'Company name',me.name if student else p.name)}}{% if not student %}{{field('hr_name','HR representative name',me.name)}}{% endif %}
+<label class="form-label fw-semibold mb-0">{{'Profile photo · required to apply' if student else 'Company logo'}} (JPG or PNG, up to 1 MB)<input class="form-control mt-1" type="file" name="image" data-max-mb="1" {% if not student and "image" not in docs %}required{% endif %} accept="image/png,image/jpeg">{{note('image',g.problem)}}</label>
+{% if student %}
+{{field('college','College',p.college)}}{{field('degree','Degree',p.degree)}}{{field('branch','Branch code, e.g. CSE',p.branch)}}{{field('year','Graduation year',p.year,'number')}}{{field('cgpa','CGPA out of 10',p.cgpa,'number',attrs='min=0 max=10 step=0.01')}}{{field('skills','Skills',p.skills)}}
+<label class="form-label fw-semibold mb-0">Résumé (PDF, up to 2 MB and 12 pages)<input class="form-control mt-1" type="file" name="resume" data-max-mb="2" accept="application/pdf">{{note('resume',g.problem)}}</label>
+<div><small class="text-muted d-block">Your résumé is available to placement staff and approved companies you apply to.</small>{% if 'resume' in docs %}<a href="/files/{{me.id}}/resume">Download current résumé</a>{% endif %}</div>
+{% else %}
+{{field('industry','Industry',p.industry)}}{{field('headquarters','Headquarters',p.headquarters)}}{{field('website','Website (starting with https)',p.website,'url')}}
+{{area('description','About the company',p.description,false)}}<small class="wide text-muted">Edits go to the office for review. The current approved profile remains live.</small>
+{% endif %}
+<h5 class="wide border-bottom pb-2 mt-2 mb-0">Contact and additional details</h5>
+<label class="wide form-check-label"><input class="form-check-input me-2" type="checkbox" data-copy="{{'Permanent address' if student else 'Address'}}" data-destination="{{'Current address' if student else 'Branch address'}}">{{'Current address is the same as permanent address' if student else 'Branch is the same as head office'}}</label>
+{% if not student %}<small class="wide text-muted">HR contact is visible to students. Use a public recruiting contact.</small>{% endif %}
+{% for k in extra %}{% set needed=k in ['Address','Branch address','Telephone','Official email','Founded','Permanent address','Current address'] %}{{field(k,('Head office address' if k=='Address' else k)~(' *' if needed else ''),p.details.get(k),'email' if k in ['Contact email','Official email'] else 'number' if k=='Founded' else 'text',needed)}}{% endfor %}
+<div class="wide"><button class="btn btn-primary">Save profile</button></div></form></div>
+{% if student %}<h4>Education</h4><p class="text-muted">10th, 12th and Undergrad are required. Save each record separately.</p>{% for e in education %}{{edu(e)}}{% endfor %}{{edu(none)}}{% endif %}
+{% endblock %}
