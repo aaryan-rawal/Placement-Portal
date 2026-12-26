@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block body %}
+{% if charts %}<div class="mb-3">{{heading('Placement reports')}}</div>
+<div class="stats">{% for label,n in totals.items() %}{{stat(label,n)}}{% endfor %}</div>
+<div class="grid mb-4">{% for label,items in charts.items() %}<div class="card"><div class="card-body"><h5>{{label}}</h5>{% if items %}{% set names=[] %}{% set values=[] %}{% for name,n in items %}{% set _=names.append((name or 'Unspecified')|capitalize if 'status' in label else name or 'Unspecified') %}{% set _=values.append(n) %}{% endfor %}<div class="chart"><canvas data-chart='{{ {"type":"doughnut" if "status" in label else "bar","labels":names,"sets":[{"label":label,"data":values}]}|tojson }}' role="img" aria-label="{{label}}: {% for name,n in items %}{{name or 'Unspecified'}} {{n}}, {% endfor %}"></canvas></div>{% else %}<p class="text-muted">No records yet.</p>{% endif %}</div></div>{% endfor %}</div>
+{% else %}<div class="mb-3">{{heading('Hiring reports')}}</div>{% endif %}
+<section class="card card-body my-4"><h4>Recruitment funnel</h4><form class="grid mb-3">{{field('department','Department',request.args.get('department',''),required=false)}}{{field('degree','Degree / programme',request.args.get('degree',''),required=false)}}{{field('branch','Branch',request.args.get('branch',''),required=false)}}{{field('year','Graduation year',request.args.get('year',''),'number',false)}}<div class="align-self-end"><button class="btn btn-primary">Filter funnel</button> <a href="/analytics">Reset</a></div></form>
+{% if rate %}<p>{{rate}}</p>{% endif %}{% for key,value in funnel.items() %}<label>{{key}} · {{value}}<progress max="{{funnel.Applied}}" value="{{value}}"></progress></label>{% else %}<p>No applications in this group.</p>{% endfor %}
+<h5 class="mt-4">Accepted compensation · INR</h5>{% call table(['Contract','Count','Minimum','Median','Average','Maximum']) %}{% for k,row in salary.items() %}<tr><td>{{k}} · {{'monthly' if k=='Internship' else 'annual'}}</td>{% for v in row %}<td>{{v}}</td>{% endfor %}</tr>{% else %}<tr><td colspan="6">No accepted offers yet.</td></tr>{% endfor %}{% endcall %}</section>
+<h4>Applications by branch</h4><p class="text-muted">Counts reflect application records. Updates may take 30 seconds.</p>
+{% if data %}{% set branches=data.keys()|sort %}{% set sets=[] %}{% for k in stages %}{% set values=[] %}{% for b in branches %}{% set _=values.append(data[b].get(k,0)) %}{% endfor %}{% set _=sets.append({"label":k|capitalize,"data":values}) %}{% endfor %}
+<div class="card mb-3"><div class="card-body"><div class="chart"><canvas data-chart='{{ {"type":"bar","labels":branches,"sets":sets}|tojson }}' aria-hidden="true"></canvas></div></div></div>
+{% call table(['Branch']+stages|map('capitalize')|list+['Total']) %}{% for b in branches %}<tr><td>{{b}}</td>{% for k in stages %}<td>{{data[b].get(k,0)}}</td>{% endfor %}<td>{{data[b].values()|sum}}</td></tr>{% endfor %}{% endcall %}
+{% else %}<div class="card"><div class="card-body">Analytics will appear after the first application.</div></div>{% endif %}
+{% endblock %}
+{% block scripts %}<script defer src="/static/vendor/chartjs/chart.umd.js"></script><script defer src="/static/js/charts.js"></script>{% endblock %}
