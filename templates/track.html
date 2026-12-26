@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block body %}
+<a href="/applications">Back to applications</a>
+<div class="my-3">{{heading(a.drive.title)}}{{a.drive.company.name}} · {{a.student.user.name}} {{badge(a.status)}}</div>
+<div class="row g-3"><div class="col-lg-5"><section class="card card-body"><h4>Application timeline</h4>
+<ol class="timeline">{% for e in events %}<li>{{e.event}}<small class="d-block text-muted">{{e.created|ist}}</small></li>{% else %}<li>Applied · {{a.created|ist}}</li>{% endfor %}{% if a.offer and a.offer.state=='expired' %}<li>Offer expired · {{a.offer.deadline}}</li>{% endif %}</ol>
+{% if role!='student' and evaluations %}<h5>Interview evaluations</h5>{% for e in evaluations %}<details><summary>{{e[1]}} · {{e[0].outcome}} · {{e[0].score or 'Absent'}}</summary><p>{{e[0].notes}}</p></details>{% endfor %}{% endif %}
+{% if role=='student' and a.status in ['applied','shortlisted','waitlisted'] %}{{post('/withdraw/'~a.id,'Withdraw application','outline-danger','Withdraw permanently and release upcoming bookings? You cannot reapply.')}}{% endif %}
+{% if role=='student' and a.status=='shortlisted' %}<a href="/interviews">Check available interviews</a>{% endif %}</section></div>
+<div class="col-lg-7">
+{% if a.offer %}{% set o=a.offer %}<section class="card card-body p-4 letter"><div class="d-flex justify-content-between"><p class="eyebrow">Offer #{{o.id}}</p>{{badge(o.state)}}</div><h3>{{o.issuer}}</h3><p>Issued {{o.issued}} · {{a.drive.location}}</p><p>Dear {{o.recipient}},</p><p>We are pleased to offer you the position of <strong>{{a.drive.title}}</strong> starting {{o.start}}.</p><h5>{{o.category}} · ₹{{'{:,}'.format(o.amount)}} per {{'month' if o.category=='Internship' else 'year'}}</h5><p class="prose">{{o.terms}}</p><p>Respond by {{o.deadline}} (IST).</p><button class="btn btn-outline-primary" type="button" data-print>Print or save PDF</button>
+{% if o.state=='pending' and role!='admin' %}<form class="mt-3" method="post" action="/decide/{{a.id}}">{{token()}}{% for key in (['accepted','declined'] if role=='student' else ['revoked']) %}<button data-confirm="Confirm changing this offer to {{key}}?" class="btn btn-{{'success' if key=='accepted' else 'outline-danger'}}" name="decision" value="{{key}}">{{{'accepted':'Accept','declined':'Decline','revoked':'Revoke'}[key]}}</button>{% endfor %}</form>{% endif %}</section>
+{% elif role=='company' and a.status=='selected' %}<form class="card card-body vstack gap-3" method="post" action="/issue/{{a.id}}">{{token()}}<h4>Issue an offer letter</h4>
+<label>Contract<select class="form-select" name="category"><option value="Full-time">Full-time · annual INR</option><option value="Internship">Internship · monthly INR</option></select></label>
+{{field('amount','Pay in INR',type='number',attrs='min=1')}}{{field('deadline','Respond by (IST)',type='date')}}{{field('start','Joining date',type='date')}}{{area('terms','Terms and contact details',required=true)}}<button class="btn btn-primary" data-confirm="Send the offer to this student?">Issue offer</button></form>
+{% else %}<div class="card card-body"><h5>Offer letter</h5>No offer issued yet.</div>{% endif %}</div></div>
+{% endblock %}
