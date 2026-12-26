@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block body %}
+{% if mode=='home' %}
+<section class="hero"><p class="eyebrow">Campus placements</p><h1>Your career starts with the right opportunity</h1>
+<p>Discover verified drives, apply in one place and follow every application from shortlist to offer.</p>
+<a href="/register/student" class="btn btn-mark btn-lg">Register</a> <a href="/login" class="btn btn-outline-light btn-lg">Sign in</a></section>
+<div class="row g-3 mb-4">{% for t,x in [('Verified openings','Every company and drive is reviewed by the placement office.'),('Clear eligibility','See which drives match your CGPA, branch and batch.'),('Live tracking','Follow application status and interview slots.')] %}<div class="col-md-4"><div class="feature h-100"><h5>{{t}}</h5><p class="text-muted mb-0">{{x}}</p></div></div>{% endfor %}</div>
+<section class="mt-4"><h4>Open drives</h4>
+{% for d in open_now %}<a class="drive-row" href="/login">{{stamp(d.deadline)}}<div><b>{{d.title}}</b><small class="d-block text-muted">{{d.company.name}}, {{d.location}}. {{d.kind}}</small></div><span>Sign in to apply</span></a>{% else %}<p class="text-muted">No drives are open right now.</p>{% endfor %}</section>
+<div class="row g-5 mt-0"><div class="col-lg-7"><h4 class="mb-3">How a drive runs</h4><ol class="steps">
+<li><b>The office approves the company.</b> Recruiters fill in their profile and wait for review.</li>
+<li><b>The company posts a drive.</b> It sets the CGPA, branches, batch and last date, and the office approves it.</li>
+<li><b>Eligible students apply.</b> A complete profile and education record are needed.</li>
+<li><b>The company shortlists and selects.</b> Each student sees their status as it changes.</li></ol></div>
+<div class="col-lg-5"><div class="feature"><h4>Before you apply</h4><p class="mb-0">Keep a profile photo, your 10th, 12th and undergraduate details and your CGPA ready. A PDF résumé helps recruiters.</p></div></div></div>
+{% else %}
+<div class="card narrow auth-card"><div class="card-body p-4">
+<h3 class="text-center mb-3">{{'Sign in' if mode=='login' else 'Register'}}</h3>
+<form class="vstack gap-3" method="post">{{token()}}
+{% if mode!='login' %}{{field('name','Full name',attrs='maxlength=100')}}{% endif %}
+{{field('email','Email address',type='email',attrs='autocomplete=email')}}
+{{field('password','Password' if mode=='login' else 'Password (at least 12 characters)',type='password',attrs='autocomplete=current-password' if mode=='login' else 'minlength=12 maxlength=128 autocomplete=new-password')}}
+<button class="btn btn-primary">{{'Sign in' if mode=='login' else 'Create account'}}</button>
+</form>
+{% if mode=='login' %}<div class="text-center mt-2"><a href="/forgot">Forgot password?</a></div>{% endif %}
+<div class="text-center mt-3">{% if mode=='login' %}New here? <a href="/register/student">Register</a>{% else %}Already have an account? <a href="/login">Sign in</a>{% endif %}</div>
+</div></div>
+{% endif %}
+{% endblock %}
