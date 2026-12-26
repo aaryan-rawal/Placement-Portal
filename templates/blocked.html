@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="mb-3">{{heading('Blocked accounts')}}</div><p class="text-muted">{{page.total}} blocked accounts</p>
+{% call table(['Name','Type','Email','Details','Action']) %}{% for u in page.items %}{% set s=u.role=='student' %}{% set p=profiles[u.id] %}<tr><td>{{u.name if s else p.name}}</td><td>{{u.role|capitalize}}</td><td>{{u.email}}</td><td>{{p.branch or '—' if s else p.industry or '—'}}{% if s %} · CGPA {{p.cgpa if p.cgpa!=none else '—'}}{% endif %}</td><td>{{post('/people/'~u.id~'/restore','Restore','success')}}</td></tr>{% else %}<tr><td colspan="5" class="text-center text-muted py-4">No blocked accounts.</td></tr>{% endfor %}{% endcall %}{{pager(page)}}
+{% endblock %}
