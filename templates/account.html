@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="card narrow"><div class="card-body p-4">
+{% if mode=='forgot' %}
+<h3 class="text-center mb-3">Forgot password</h3>
+<form class="vstack gap-3" method="post">{{token()}}{{field('email','Email address',type='email',attrs='autocomplete=email')}}<button class="btn btn-primary">Send reset link</button></form>
+{% elif mode=='reset' %}
+<h3 class="text-center mb-3">Set a new password</h3>
+<form class="vstack gap-3" method="post">{{token()}}{{field('password','New password · 12 characters minimum',type='password',attrs='minlength=12 maxlength=128 autocomplete=new-password')}}<button class="btn btn-primary">Change password</button></form>
+{% elif mode=='verify' %}
+<h3 class="text-center mb-3">Confirm your email</h3>
+<p class="text-muted">Enter the password you chose when you signed up.</p>
+<form class="vstack gap-3" method="post">{{token()}}{{field('password','Password',type='password',attrs='autocomplete=current-password')}}<button class="btn btn-primary">Confirm email</button></form>
+<p class="text-center mt-3"><a href="/forgot">I did not set this password</a></p>
+{% elif mode=='code' %}
+<h3 class="text-center mb-3">Two-factor check</h3>
+<form class="vstack gap-3" method="post">{{token()}}{{field('code','6-digit code or recovery code',attrs='autocomplete=one-time-code maxlength=20 autofocus')}}<button class="btn btn-primary">Verify</button></form>
+{% else %}
+<h3 class="text-center mb-3">Two-factor login</h3>
+{% if codes %}<div class="alert alert-warning">Save these recovery codes now. Each works once and they will not be shown again.</div><pre class="text-center">{% for c in codes %}{{c}}
+{% endfor %}</pre><a class="btn btn-primary w-100" href="/dashboard">I have saved them</a>
+{% elif secret %}
+<p>Scan with an authenticator app, then enter the code it shows.</p>
+<p class="text-center"><img src="{{qr}}" alt="QR code for your authenticator app"></p>
+<p class="small text-muted text-break">Manual key: <code>{{secret}}</code></p>
+<form class="vstack gap-3" method="post">{{token()}}<input type="hidden" name="action" value="enable">{{field('password','Your password',type='password',attrs='autocomplete=current-password')}}{{field('code','6-digit code',attrs='autocomplete=one-time-code inputmode=numeric maxlength=7')}}<button class="btn btn-primary">Turn on</button></form>
+{% else %}
+<p>Two-factor login is <b>on</b>. {{me.recovery|length if me.recovery else 0}} recovery codes left.</p>
+<form class="vstack gap-3" method="post">{{token()}}<input type="hidden" name="action" value="disable">{{field('password','Your password',type='password',attrs='autocomplete=current-password')}}{{field('code','Current or recovery code',attrs='autocomplete=one-time-code maxlength=20')}}<button class="btn btn-outline-danger">Turn off</button></form>
+{% endif %}
+{% endif %}
+</div></div>
+{% endblock %}
