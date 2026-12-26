@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block body %}
+{{heading('My interview schedule')}}<p>Assigned slots in IST. Submit feedback once the interview starts.</p>
+{% call table(['Interview','Time','Location','Candidate','Evaluation']) %}
+{% for s in page.items %}<tr><td>{{s.round.drive.title}} · {{s.round.name}}</td><td>{{s.startsAt|ist}}</td><td>{{s.venue}}</td><td>{{s.application.student.user.name if s.application else 'Available'}}</td><td>{% include 'score.html' %}</td></tr>{% else %}<tr><td colspan="5">No slots assigned.</td></tr>{% endfor %}{% endcall %}{{pager(page)}}
+{% endblock %}
