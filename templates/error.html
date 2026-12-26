@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Error {{code}} - Placement Cell{% endblock %}
+{% block body %}
+<div class="card narrow text-center my-5"><div class="card-body p-5"><p class="eyebrow">Error {{code}}</p><h1>{{ {400:'Request not accepted',403:'Access denied',404:'Page not found',429:'Slow down',503:'Back shortly'}.get(code,'Something went wrong') }}</h1><p class="lead text-muted">{{ detail or {400:'Check your form or refresh an expired page.',403:'You do not have permission to access this page.',404:'We couldn’t find that page.',405:'This action is unavailable.',409:'This change conflicts with an existing record.',413:'Your attachment exceeds the upload limit.',429:'Too many attempts. Try again later.',503:'Service temporarily unavailable.'}.get(code,'Something went wrong. Try again later.')}}</p><a class="btn btn-primary" href="/">Go to the home page</a></div></div>
+{% endblock %}
