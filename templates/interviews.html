@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="mb-3">{{heading('Interviews')}}</div>
+<div class="d-flex justify-content-between"><h5>Your bookings</h5><a href="/calendar.ics">Download calendar</a></div>
+<div class="agenda mb-4">{% for day,items in days %}<article><strong>{{day.strftime('%a · %d %b')}}</strong>{% for s in items %}<a href="/track/{{s.applicationId}}">{{s.startsAt|ist}} · {{s.round.name}}</a>{% else %}<small>Free</small>{% endfor %}</article>{% endfor %}</div>
+{% call table(['Round','Role','Company','When','Venue or link','']) %}
+{% for s in mine %}{% set d=s.round.drive %}<tr><td>{{s.round.name}}</td><td><a href="/drive/{{d.id}}">{{d.title}}</a></td><td>{{d.company.name}}</td><td>{{s.startsAt|ist}}</td><td class="text-break">{{s.venue}}</td><td>{% if s.id in startable %}{% if s.reschedule %}Reschedule pending{% else %}<details><summary>Request reschedule</summary><form method="post" action="/reschedule/{{s.id}}">{{token()}}{{field("reason","Reason and preferred time")}}<button class="btn btn-sm btn-primary">Request</button></form></details>{% endif %}{{post('/slots/'~s.id~'/release','Release','outline-danger','Give up this slot?')}}{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="text-center text-muted py-4">No upcoming interviews.</td></tr>{% endfor %}
+{% endcall %}
+<h5 class="mt-4">Slots you can book</h5>
+{% for r,free in rounds %}<div class="card mb-3"><div class="card-body"><h6>{{r.drive.company.name}} · {{r.drive.title}} · {{r.name}}</h6>
+<div class="d-flex flex-wrap gap-2">{% for s in free %}<form method="post" action="/slots/{{s.id}}/book">{{token()}}<button class="btn btn-sm btn-outline-primary">{{s.startsAt|ist}} · {{s.venue}}</button></form>{% else %}<span class="text-muted">All slots are taken.</span>{% endfor %}</div></div></div>
+{% else %}<p class="text-muted">Slots appear here once you are shortlisted and the employer publishes them.</p>{% endfor %}
+{% endblock %}
