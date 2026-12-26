@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block body %}
+{% set students=listing_role=='student' %}{% set admin=role=='admin' %}
+<div class="mb-3">{{heading('Students' if students else 'Companies')}}</div>
+{{search((['blocked'] if students else ['pending','approved','rejected','blocked']) if admin else [],admin)}}
+{% if admin and students %}<form method="post" action="/export/students" class="mb-3">{{token()}}<button class="btn btn-outline-primary">Export all students (CSV)</button></form>{% endif %}
+<p class="text-muted">{{page.total}} {{'students' if students else 'companies'}}</p>
+{% call table((['Name','Branch','CGPA','Profile'] if students else ['Company','Industry','HR contact']+(['Approval'] if admin else ['Website']))+(['Action'] if admin else [])) %}
+{% for u in page.items %}{% set x=profiles[u.id] %}<tr data-row><td><div class="d-flex gap-2 align-items-center">{{photo(u.id,u.id in photos,u.name if students else x.name)}}<div><a class="fw-bold" href="/{{'students' if students else 'company'}}/{{u.id}}">{{u.name if students else x.name}}</a>{% if admin %}<small class="d-block text-muted">{{u.email}}</small>{% endif %}</div></div></td>
+{% if students %}<td>{{x.branch or 'Profile pending'}}, {{x.year or 'year not set'}}<small class="d-block text-muted">{{x.skills or 'Skills pending'}}</small></td><td>{{x.cgpa if x.cgpa!=none else '—'}}</td><td>{{'Complete' if x.complete else 'Incomplete'}}</td>
+{% else %}<td>{{x.industry or 'Industry pending'}}<small class="d-block text-muted">{{x.headquarters or 'Location pending'}}</small></td><td>{{u.name if admin else x.details.get('HR contact') or 'Not listed'}}</td><td>{% if admin %}{{badge(x.status)}}{% elif x.website %}<a href="{{x.website}}" rel="noreferrer">Visit</a>{% endif %}</td>{% endif %}
+{% if admin %}<td>{% if u.active %}{{post('/people/'~u.id~'/block','Block','danger','Block this account and sign it out?')}}{% else %}{{badge('blocked')}} {{post('/people/'~u.id~'/restore','Restore','success')}}<details class="mt-2"><summary>Delete</summary><form method="post" action="/people/{{u.id}}/delete" class="vstack gap-2">{{token()}}<label class="small">Type DELETE to erase this account and linked records<input class="form-control form-control-sm" name="confirm" required></label><button class="btn btn-sm btn-danger" data-confirm="Permanently delete this account and all linked records?">Delete permanently</button></form></details>{% endif %}</td>{% endif %}</tr>
+{% else %}<tr><td colspan="5" class="text-center text-muted py-4">No matching accounts.</td></tr>{% endfor %}
+{% endcall %}{{pager(page)}}
+{% endblock %}
