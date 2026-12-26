@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="mb-3">{{heading('Office log')}}</div>
+{% call table(['Action','Target','Actor','When (UTC)']) %}{% for x in page.items %}<tr><td>{{x.action}}</td><td>{{x.target}}</td><td>{{'System' if not x.actor else names.get(x.actor) or 'Deleted account #' ~ x.actor}}</td><td>{{x.created.strftime('%d %b %Y %H:%M')}}</td></tr>{% else %}<tr><td colspan="4" class="text-center text-muted py-4">Review decisions and application updates will appear here.</td></tr>{% endfor %}{% endcall %}{{pager(page)}}
+{% endblock %}
