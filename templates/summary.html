@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block body %}
+{% set own=role=='student' %}<div class="d-flex justify-content-between align-items-center mb-3">{{heading('My profile' if own else 'Student profile')}}{% if own %}<a class="btn btn-primary" href="/profile?edit=1">Edit profile</a>{% else %}<a class="btn btn-outline-secondary btn-sm" href="{{'/people?role=student' if role=='admin' else '/applications'}}">Back to {{'students' if role=='admin' else 'applicants'}}</a>{% endif %}</div>
+{% if own and p.missing %}<div class="alert alert-warning">Complete your profile before applying. Missing {{p.missing|join(', ')}}.</div>{% endif %}
+<div class="card"><div class="card-body p-4"><div class="row g-4">
+<div class="col-md-3 text-center">{{photo(p.id,'image' in docs,p.user.name,'large')}}<h4 class="mt-3">{{p.user.name}}</h4><p class="text-muted">{{p.user.email}}</p>{% if 'resume' in docs %}<a class="btn btn-outline-primary btn-sm" href="/files/{{p.id}}/resume">Download résumé</a>{% endif %}</div>
+<div class="col-md-9">
+<h5 class="border-bottom pb-2 mb-3">Education</h5>
+<div class="table-responsive"><table class="table table-bordered table-sm"><thead class="table-light"><tr><th>Level</th><th>Institution</th><th>Board/University</th><th>Specialization</th><th>% / CGPA</th><th>Years</th></tr></thead><tbody>{% for e in education %}<tr><td><b>{{e.level}}</b></td><td>{{e.institute}}</td><td>{{e.board or '—'}}</td><td>{{e.specialization or '—'}}</td><td>{{e.score or '—'}}</td><td>{{e.start or '—'}} – {{e.end or '—'}}</td></tr>{% else %}<tr><td colspan="6">{% if own %}<a href="/profile?edit=1">Add education</a>{% else %}No education entries{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="grid my-3"><div><b>College:</b> {{p.college or 'Not set'}}<br><b>Degree:</b> {{p.degree or 'Not set'}}<br><b>Branch:</b> {{p.branch or 'Not set'}}</div><div><b>CGPA:</b> {{p.cgpa if p.cgpa!=none else 'Not set'}}<br><b>Graduation Year:</b> {{p.year or 'Not set'}}<br><b>Skills:</b> {{p.skills or 'Not set'}}</div></div>
+<h5 class="border-bottom pb-2 mb-3">Experience and contact</h5>
+<div class="grid">{% for k,v in p.details.items() %}{% if v and (role!='company' or k in ['LinkedIn','GitHub','Portfolio','Projects','Certifications','Internships','Achievements']) %}<div><b>{{k}}</b><div class="prose text-muted">{{v}}</div></div>{% endif %}{% endfor %}</div>
+</div></div></div></div>
+{% endblock %}
