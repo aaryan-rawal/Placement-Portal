@@ -12,7 +12,7 @@ Pages and actions available to each role.
 | Notifications | New drives you are eligible for, application decisions and interview changes |
 | My applications | Own applications with status filters and search |
 | Placement history | All personal applications including rejections and closed drives. Shows company, sector, role, location, compensation, status and application date. |
-The application gate checks college, degree, year, branch, CGPA, skills, both addresses, a photo and entries for 10th, 12th and Undergrad. The PDF résumé is optional. A diploma may be added alongside required levels. The last entry for a required level cannot be removed or relabelled. Students can save a partial profile while adding education and a photo. The student summary lists missing items.
+The application gate checks college, degree, year, branch, CGPA, skills, both addresses, a photo and entries for 10th, 12th and Undergrad. The PDF or DOC résumé is optional. A diploma may be added alongside required levels. The last entry for a required level cannot be removed or relabelled. Students can save a partial profile while adding education and a photo. The student summary lists missing items.
 ## Company
 Registration records the HR representative separately from the organisation. The sign-in address and official company contact email are separate. HR contact is public to students. Use a recruiting address or team alias.
 | Account state | Available actions |
@@ -58,7 +58,7 @@ Use the password printed by the launcher in the same running demo. Separate brow
 5. As team3@example.org, open the Data Engineer applicants and shortlist the student. Refresh the student's history to see the change.
 
 ## Application and offer workflow
-Students can edit their academic data directly. The live résumé is shared across every application. Save up to five PDF alternatives under Résumés. Activating one or choosing one while applying replaces the live document everywhere. Removing a saved copy leaves the active PDF intact.
+Students can edit their academic data directly. The live résumé is shared across every application. Save up to five PDF or DOC alternatives under Résumés. Activating one or choosing one while applying replaces the live document everywhere. Removing a saved copy leaves the active résumé intact.
 
 The drives page supports pay, period, location, employment type, closing date, save and hide-applied filters. Numeric filters use structured pay fields. Existing free-text listings remain readable. A withdrawal is final for that drive.
 
@@ -72,7 +72,7 @@ The original approved company account is the owner. Invite separate, verified an
 Edits to an approved company profile wait for office review while the approved information remains live. Rejection of a proposed change leaves that profile intact. Rejection of the actual company closes its active drives.
 
 ## Office controls
-Import up to 500 new student rows per UTF-8 CSV with the header `name,email,year,branch`. Each student receives a single-use setup link. The forgot-password page can issue a fresh link after expiry.
+Paste up to 500 new student rows as CSV text with the header `name,email,year,branch`. Each student receives a single-use setup link. The forgot-password page can issue a fresh link after expiry.
 
 The two PIN screens accept individual digits from the keyboard or on-screen keypad. Backspace removes one digit. Clipboard actions and drag-and-drop are disabled here. JavaScript is required. Account password fields retain normal clipboard support.
 
