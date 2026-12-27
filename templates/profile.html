@@ -13,10 +13,10 @@
 <div class="d-flex gap-3 align-items-center my-3">{{heading('My profile')}}{% if 'image' in docs %}<img class="avatar" alt="Profile" src="/files/{{me.id}}/image">{% endif %}</div>
 <div class="card mb-4"><form method="post" enctype="multipart/form-data" class="card-body p-4 grid">{{token()}}
 {{field('name','Full name' if student else 'Company name',me.name if student else p.name)}}{% if not student %}{{field('hr_name','HR representative name',me.name)}}{% endif %}
-<label class="form-label fw-semibold mb-0">{{'Profile photo · required to apply' if student else 'Company logo'}} (JPG or PNG, up to 1 MB)<input class="form-control mt-1" type="file" name="image" data-max-mb="1" {% if not student and "image" not in docs %}required{% endif %} accept="image/png,image/jpeg">{{note('image',g.problem)}}</label>
+<label class="form-label fw-semibold mb-0">{{'Profile photo · required to apply' if student else 'Company logo'}} (JPG, JPEG or PNG, up to 1 MB)<input class="form-control mt-1" type="file" name="image" data-max-mb="1" {% if not student and "image" not in docs %}required{% endif %} accept="image/png,image/jpeg">{{note('image',g.problem)}}</label>
 {% if student %}
 {{field('college','College',p.college)}}{{field('degree','Degree',p.degree)}}{{field('branch','Branch code, e.g. CSE',p.branch)}}{{field('year','Graduation year',p.year,'number')}}{{field('cgpa','CGPA out of 10',p.cgpa,'number',attrs='min=0 max=10 step=0.01')}}{{field('skills','Skills',p.skills)}}
-<label class="form-label fw-semibold mb-0">Résumé (PDF, up to 2 MB and 12 pages)<input class="form-control mt-1" type="file" name="resume" data-max-mb="2" accept="application/pdf">{{note('resume',g.problem)}}</label>
+<label class="form-label fw-semibold mb-0">Résumé (PDF or DOC, up to 2 MB · PDF up to 12 pages)<input class="form-control mt-1" type="file" name="resume" data-max-mb="2" accept=".pdf,.doc">{{note('resume',g.problem)}}</label>
 <div><small class="text-muted d-block">Your résumé is available to placement staff and approved companies you apply to.</small>{% if 'resume' in docs %}<a href="/files/{{me.id}}/resume">Download current résumé</a>{% endif %}</div>
 {% else %}
 {{field('industry','Industry',p.industry)}}{{field('headquarters','Headquarters',p.headquarters)}}{{field('website','Website (starting with https)',p.website,'url')}}
