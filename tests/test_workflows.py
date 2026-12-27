@@ -108,7 +108,8 @@ def test_invitation_and_interviews(world, clients):
 def test_csv_recovery(world, clients):
     s, c, admin, other = clients
     data = b"name,email,year,branch\nNew,new@example.org,2028,CSE"
-    assert submit(admin, "/import-students", {"csv": (io.BytesIO(data), "data.csv")}).status_code == 200
+    assert submit(admin, "/import-students", {"csv": (io.BytesIO(data), "data.csv")}).status_code == 400
+    assert submit(admin, "/import-students", {"csv": data.decode()}).status_code == 200
     with app.app_context():
         assert not User.query.filter_by(email="new@example.org").one().verified
         row = add(GateState(scope="company", kind="device", value="testcredential", approved=True))
@@ -252,3 +253,40 @@ def test_recruiter_scope(world, clients):
         submit(hr, "/team", dict(action="invite", email="boss@example.org", role="interviewer")).status_code
         == 403
     )
+
+
+def test_upload_types(world, clients):
+    from PIL import Image
+    from views.common import attach
+    from werkzeug.exceptions import BadRequest
+    s = clients[0]
+    for name in ("fake.doc", "fake.docx", "fake.exe", "fake.pdf", "fake.png"):
+        assert submit(s, "/resumes", dict(action="save", label="Test", resume=(io.BytesIO(b"invalid"), name))).status_code == 400
+    for ext, fmt in (("jpg", "JPEG"), ("JPEG", "JPEG"), ("png", "PNG"), ("gif", "GIF"), ("jpg", "PNG")):
+        buf = io.BytesIO()
+        Image.new("RGB", (10, 10)).save(buf, fmt)
+        with app.test_request_context("/profile", method="POST", data={"image": (io.BytesIO(buf.getvalue()), "photo." + ext)}):
+            from flask import g
+            g.user = db.session.get(User, world["asha"])
+            if fmt == "GIF" or (ext == "jpg" and fmt == "PNG"):
+                with pytest.raises(BadRequest):
+                    attach("image", store=False)
+            else:
+                assert attach("image", store=False).content.startswith(b"\xff\xd8")
+
+
+@pytest.mark.parametrize("name", ["asha", "acme", "boss"])
+def test_shared_password_setup(world, name):
+    from helpers import link
+    email = name + "@example.org"
+    with app.app_context():
+        user = User.query.filter_by(email=email).one()
+        user.password = "!pending-password-setup"
+        user.verified = False
+        db.session.commit()
+    client = app.test_client()
+    submit(client, "/forgot", dict(email=email))
+    path = link("reset", email)
+    password = "new-test-password"
+    assert "Password changed" in submit(client, path, dict(password=password)).text
+    assert login(email, password).get("/dashboard").status_code == 200
