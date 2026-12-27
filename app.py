@@ -34,7 +34,7 @@ uri = (
 )
 key = os.getenv("SECRET_KEY", "")
 baseUrl = os.getenv("BASE_URL", "").rstrip("/")
-clamdHost = os.getenv("CLAMD_HOST", "")
+clamdHost = "" if os.getenv("MALWARE_SCAN") == "off" else os.getenv("CLAMD_HOST", "")
 if prod:
     pins = [os.getenv(name, "") for name in ("ADMIN_GATE_PIN", "COMPANY_GATE_PIN")]
     if len(set(pins)) != 2 or any(
