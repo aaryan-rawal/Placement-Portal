@@ -284,11 +284,13 @@ def document(uid, kind):
         else:
             abort(403)
     d = Document.query.filter_by(user_id=uid, kind=kind).first_or_404()
+    is_doc = kind == "resume" and d.content.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1")
+    ext, mime = ("doc", "application/msword") if is_doc else ("pdf", "application/pdf")
     return send_file(
         io.BytesIO(d.content),
-        mimetype="application/pdf" if kind == "resume" else "image/jpeg",
+        mimetype=mime if kind == "resume" else "image/jpeg",
         as_attachment=kind == "resume",
-        download_name=f"resume-{uid}.pdf" if kind == "resume" else "image.jpg",
+        download_name=f"resume-{uid}.{ext}" if kind == "resume" else "image.jpg",
     )
 
 
