@@ -404,11 +404,11 @@ def office():
 @access("admin")
 @limiter.limit("5 per hour")
 def students():
-    f = request.files.get("csv")
-    if not f:
+    data = request.form.get("csv", "")
+    if request.files or not data.strip():
         abort(400)
     try:
-        rows = list(csv.DictReader(io.StringIO(f.read().decode("utf-8-sig")), strict=True))
+        rows = list(csv.DictReader(io.StringIO(data.lstrip("\ufeff")), strict=True))
         if not 1 <= len(rows) <= 500:
             raise ValueError
         for row in rows:
