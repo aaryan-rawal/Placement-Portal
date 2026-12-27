@@ -1,4 +1,4 @@
-import io, warnings
+import io, warnings, olefile
 from functools import wraps
 from werkzeug.exceptions import BadRequest, RequestEntityTooLarge
 import re
@@ -137,10 +137,25 @@ def scan(content):
         abort(400, description="That file failed the malware scan and was not saved.")
 
 
+def validate_doc(content):
+    with olefile.OleFileIO(io.BytesIO(content), raise_defects=olefile.DEFECT_INCORRECT) as doc:
+        if any(part.lower() in {"macros","vba","_vba_project_cur","objectpool","encryptedpackage"} for path in doc.listdir() for part in path):
+            raise ValueError()
+        header = doc.openstream("WordDocument").read(32)
+        flags = int.from_bytes(header[10:12], "little")
+        table = "1Table" if flags & 512 else "0Table"
+        if len(header) != 32 or header[:2] != b"\xec\xa5" or flags & 0x8101 or not doc.get_size(table):
+            raise ValueError()
+
+
 def attach(kind, store=True):
     f = request.files.get(kind)
     if not f or not f.filename:
         return
+    ext = f.filename.rpartition(".")[2].lower() if "." in f.filename else ""
+    formats = {"jpg": "JPEG", "jpeg": "JPEG", "png": "PNG"}
+    if ext not in ({"pdf", "doc"} if kind == "resume" else formats):
+        bad(kind, "Choose a PDF or DOC résumé." if kind == "resume" else "Choose a JPG, JPEG or PNG image.")
     content = f.read()
     if len(content) > (2 if kind == "resume" else 1) * 1024 * 1024:
         bad(
@@ -152,7 +167,9 @@ def attach(kind, store=True):
         )
     scan(content)
     try:
-        if kind == "resume":
+        if ext == "doc":
+            validate_doc(content)
+        elif ext == "pdf":
             if not content.startswith(b"%PDF-"):
                 raise ValueError()
             pdf = PdfReader(io.BytesIO(content), strict=True)
@@ -161,7 +178,7 @@ def attach(kind, store=True):
         else:
             with warnings.catch_warnings():
                 warnings.simplefilter("error", Image.DecompressionBombWarning)
-                image = Image.open(io.BytesIO(content), formats=["JPEG", "PNG"])
+                image = Image.open(io.BytesIO(content), formats=[formats[ext]])
                 if image.width * image.height > 9000000:
                     raise ValueError()
                 image.thumbnail((512, 512))
@@ -171,7 +188,7 @@ def attach(kind, store=True):
     except Exception:
         bad(
             kind,
-            "Upload an unencrypted PDF of 1 to 12 pages."
+            "Upload an unencrypted PDF of 1 to 12 pages or a Word 97–2003 DOC without macros or embedded objects."
             if kind == "resume"
             else "Upload a JPG or PNG image of at most 9 megapixels.",
         )
@@ -179,7 +196,7 @@ def attach(kind, store=True):
         user_id=g.user.id, kind=kind
     )
     doc.content = content
-    doc.text = resumeText(content) if kind == "resume" else None
+    doc.text = resumeText(content) if ext == "pdf" else ("" if ext == "doc" else None)
     if store:
         db.session.add(doc)
     return doc
